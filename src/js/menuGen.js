@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return;
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 (async function() {
 
     const Pages = window.UcursedntPages;
@@ -270,6 +253,26 @@ if (typeof window.showExtensionAlert === 'undefined') {
         return section;
     }
 
+    // ── Recorrido y novedades (los muestra onboarding.js) ───────────────────
+    function createOnboardingSection() {
+        const section = document.createElement('section');
+        UcursedntUtils.DOM.safeSetHTML(section, `
+            ${Pages.sectionHeading('map', 'Recorrido y novedades')}
+            <p class="ucd-section-intro">Repite el recorrido guiado por las funciones principales o revisa qué cambió en esta versión.</p>
+            <div class="ucd-actions">
+                <button type="button" class="boton" id="ucd-start-tour">${icon('compass')} Repetir recorrido</button>
+                <button type="button" class="boton" id="ucd-whats-new">${icon('sparkles')} Ver novedades</button>
+            </div>
+        `);
+        section.querySelector('#ucd-start-tour').addEventListener('click', () => {
+            if (window.UcursedntOnboarding) window.UcursedntOnboarding.startTour();
+        });
+        section.querySelector('#ucd-whats-new').addEventListener('click', () => {
+            if (window.UcursedntOnboarding) window.UcursedntOnboarding.showWhatsNew();
+        });
+        return section;
+    }
+
     // ── Datos guardados ─────────────────────────────────────────────────────
     function createStorageSection() {
         const section = document.createElement('section');
@@ -360,6 +363,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
         page.appendChild(await createFeaturesSection());
         page.appendChild(await createAIConfigSection());
         page.appendChild(await createSoundConfigSection());
+        page.appendChild(createOnboardingSection());
         page.appendChild(createStorageSection());
     }
 

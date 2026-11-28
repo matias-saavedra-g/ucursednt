@@ -1,6 +1,6 @@
 {
   "name": "U-Cursedn't",
-  "version": "26.10.1",
+  "version": "26.11.1",
   "description": "Esta extensión agrega funciones adicionales a la plataforma de U-Cursos y respectivos logros por hacer cada una de ellas.",
   "manifest_version": 3,
   "author": "matias-saavedra-g",
@@ -225,8 +225,10 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
-        "js/firstTime.js"
-      ]
+        "js/catalog.js",
+        "js/onboarding.js"
+      ],
+      "run_at": "document_end"
     },
     {
       "matches": [
@@ -403,7 +405,8 @@
     },
     {
       "resources": [
-        "images/ucursitos.png"
+        "images/ucursitos.png",
+        "icons/icon48.png"
       ],
       "matches": [
         "*://www.u-cursos.cl/*"

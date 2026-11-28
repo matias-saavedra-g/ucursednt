@@ -1,22 +1,4 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
-// Función para copiar texto al portapapeles utilizando el API del navegador
-
+// popup.js - Popup de la extensión (versión y accesos rápidos)
 
 document.addEventListener('DOMContentLoaded', () => {
     // Populate extension version
@@ -25,7 +7,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const manifest = browser.runtime.getManifest();
         versionEl.textContent = `v${manifest.version}`;
     }
+
+    // Reinicia el recorrido guiado (onboarding.js lo muestra en U-Cursos)
+    const tourBtn = document.getElementById('start-tour');
+    if (tourBtn) {
+        tourBtn.addEventListener('click', async () => {
+            const { onboarding } = await browser.storage.sync.get('onboarding');
+            await browser.storage.sync.set({ onboarding: Object.assign({ seenVersion: browser.runtime.getManifest().version }, onboarding, { tour: 'active', tasks: {}, collapsed: false }) });
+            const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+            if (!tab || !/^https:\/\/www\.u-cursos\.cl\//.test(tab.url || '')) {
+                await browser.tabs.create({ url: 'https://www.u-cursos.cl/' });
+            }
+            window.close();
+        });
+    }
 });
-
-
-

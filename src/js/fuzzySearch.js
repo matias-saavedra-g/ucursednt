@@ -52,7 +52,8 @@
             background: transparent;
             border: none;
             cursor: pointer;
-            color: #666;
+            color: inherit;
+            opacity: .6;
             padding: 0 10px;
         }
     `;

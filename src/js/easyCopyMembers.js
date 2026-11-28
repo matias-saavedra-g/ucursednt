@@ -1,131 +1,182 @@
-// easyCopyMembers.js
+// easyCopyMembers.js - Copia y exporta los integrantes del curso o grupo
+// Barra sobre la tabla: copiar la tabla completa (para pegar en Google Sheets, Excel o
+// LibreOffice Calc) y descargar CSV. En cada cargo (Profesor, Auxiliar, Alumno…) hay enlaces
+// para copiar solo esos nombres en horizontal (tabulados) o vertical (uno por línea).
 
 (async function() {
+    'use strict';
 
-    // Función para establecer un dato en Chrome Storage
-    
+    if (window.easyCopyMembersLoaded) return;
+    window.easyCopyMembersLoaded = true;
 
-    // Función para obtener un dato de Chrome Storage
-    
+    const settings = await UcursedntUtils.Storage.get('settings');
+    if (!settings || !settings.features || !settings.features.easyCopyMembers) return;
 
-    // Función para copiar texto al portapapeles
-    
+    const Export = UcursedntUtils.Export;
 
-    // Función para obtener los nombres de los integrantes de una categoría
-    function getIntegrantes(categoria) {
-        const integrantes = [];
-
-        // Selector para obtener todos los nombres de integrantes en la categoría especificada
-        const integranteElements = document.querySelectorAll(`tbody:nth-child(${categoria}) td.objetoflex.string.responsive-main > div:nth-child(2) > h1 > a`);
-
-        // Iterar sobre cada elemento y extraer el contenido de texto
-        for (const integranteElement of integranteElements) {
-            integrantes.push(integranteElement.textContent.trim());
-        }
-
-        return integrantes;
+    function cleanText(element) {
+        return element ? element.textContent.replace(/\s+/g, ' ').trim() : '';
     }
 
-    // Función para copiar los integrantes en formato horizontal o vertical
-    function copiarIntegrantes(formato, categoria) {
-        const integrantes = getIntegrantes(categoria);
-        let text = '';
-
-        // Generar el texto según el formato especificado
-        if (formato === 'horizontal') {
-            text = integrantes.join('\t'); // Separador tabulación para formato horizontal
-        } else if (formato === 'vertical') {
-            text = integrantes.join('\n'); // Separador nueva línea para formato vertical
-        }
-
-        // Copiar al portapapeles y mostrar alerta con el nombre de la categoría
-        UcursedntUtils.DOM.copyToClipboard(text);
-        const nombreCategoria = document.querySelector(`tbody:nth-child(${categoria-1}) > tr > td`).textContent.trim();
-        console.log(`Integrantes de la categoría ${nombreCategoria} copiados al portapapeles en formato ${formato}`);
-
-        // Cambia el ícono del botón de acuerdo con su formato y categoría, a un checkmark por 2 segundos
-        const botonHorizontal = document.querySelector(`tbody:nth-child(${categoria-1}) > tr > td > div > button:nth-child(1)`);
-        const botonVertical = document.querySelector(`tbody:nth-child(${categoria-1}) > tr > td > div > button:nth-child(2)`);
-        if (formato === 'horizontal') {
-            UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-arrows-alt-h"></i>'), 2000);
-        } else if (formato === 'vertical') {
-            UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-arrows-alt-v"></i>'), 2000);
-        }
+    function findTable() {
+        return document.getElementById('integrantes')
+            || Array.from(document.querySelectorAll('#body table')).find(t => t.querySelector('tr.separador') && t.querySelector('td.responsive-main'))
+            || null;
     }
 
-    // Función para agregar botones para copiar integrantes en cada categoría
-    /**
-     * Adds buttons to copy members horizontally and vertically for each category.
-     */
-    function añadirBotones() {
-        // Calcular el número total de categorías de integrantes
-        const totalCategorias = document.querySelectorAll("tbody").length / 2;
+    // Cargo de una fila separadora, sin los enlaces que agrega la extensión
+    function roleName(separatorCell) {
+        const clone = separatorCell.cloneNode(true);
+        clone.querySelectorAll('.ucd-members-role-copy').forEach(el => el.remove());
+        return cleanText(clone);
+    }
 
-        // Iterar sobre las categorías, empezando desde la posición 5 y aumentando de 2 en 2
-        for (let categoria = 5; categoria <= 5 + 2 * totalCategorias; categoria += 2) {
-            const botonesContainer = document.createElement('div');
-            botonesContainer.style.position = "";
-            botonesContainer.style.top = '0px';
-            botonesContainer.style.marginLeft = '0px';
-            botonesContainer.style.zIndex = '1000';
-            botonesContainer.style.backgroundColor = "rgba(34, 34, 34, 0)";
-            botonesContainer.style.color = "inherit";
-
-            // Botón para copiar horizontalmente
-            const botonHorizontal = document.createElement('button');
-            UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-arrows-alt-h"></i>'); // Icono FontAwesome para horizontal
-            botonHorizontal.title = `Copiar Horizontal - Categoría ${categoria}`;
-            botonHorizontal.style.background = 'transparent';
-            botonHorizontal.style.border = 'transparent';
-            botonHorizontal.style.cursor = 'pointer';
-            botonHorizontal.style.marginRight = '0px';
-            botonHorizontal.style.color = "inherit";
-            botonHorizontal.onclick = () => {
-                copiarIntegrantes('horizontal', categoria);
-                UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-check"></i>');
-                setTimeout(() => {
-                    UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-arrows-alt-h"></i>');
-                }, 2000);
-            };
-            botonesContainer.appendChild(botonHorizontal);
-
-            // Botón para copiar verticalmente
-            const botonVertical = document.createElement('button');
-            UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-arrows-alt-v"></i>'); // Icono FontAwesome para vertical
-            botonVertical.title = `Copiar Vertical - Categoría ${categoria}`;
-            botonVertical.style.background = 'transparent';
-            botonVertical.style.border = 'transparent';
-            botonVertical.style.cursor = 'pointer';
-            botonVertical.style.color = "inherit";
-            botonVertical.onclick = () => {
-                copiarIntegrantes('vertical', categoria);
-                UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-check"></i>');
-                setTimeout(() => {
-                    UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-arrows-alt-v"></i>');
-                }, 2000);
-            };
-            botonesContainer.appendChild(botonVertical);
-
-            // Insertar los botones en el contenedor de la categoría correspondiente
-            const categoriaContainer = document.querySelector(`tbody:nth-child(${categoria-1}) > tr > td`);
-            if (categoriaContainer) {
-                categoriaContainer.appendChild(botonesContainer);
+    // [{ role, members: [{ n, name, detail }] }] en el orden de la tabla
+    function readMembers(table) {
+        const roles = [];
+        let current = null;
+        table.querySelectorAll('tbody > tr').forEach(row => {
+            if (row.classList.contains('separador')) {
+                const cell = row.querySelector('td');
+                current = { role: cell ? roleName(cell) : '', cell, members: [] };
+                roles.push(current);
+                return;
             }
-        }
+            const main = row.querySelector('td.responsive-main');
+            const nameEl = main && main.querySelector('h1 a');
+            if (!nameEl) return;
+            if (!current) {
+                current = { role: '', cell: null, members: [] };
+                roles.push(current);
+            }
+            const numberCell = row.querySelector('td.number');
+            current.members.push({
+                n: cleanText(numberCell),
+                name: cleanText(nameEl),
+                detail: cleanText(main.querySelector('h1 + h2, div > h2'))
+            });
+        });
+        return roles;
     }
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    const easyCopyMembersConfig = settings?.features?.easyCopyMembers;
-    if (!settings || !easyCopyMembersConfig) {
-        return;
+    function tableRows(roles) {
+        const withDetail = roles.some(r => r.members.some(m => m.detail));
+        const header = ['Cargo', 'Nº', 'Nombre'].concat(withDetail ? ['Detalle'] : []);
+        const rows = [header];
+        roles.forEach(r => r.members.forEach(m => {
+            rows.push([r.role, m.n, m.name].concat(withDetail ? [m.detail] : []));
+        }));
+        return rows;
     }
 
-    // Verificar si estamos en la página de integrantes del curso o grupo
-    const integrantesUrlPattern = /https:\/\/www\.u-cursos\.cl\/\w+\/\d+\/\w+\/\w+\/\w+\/integrantes*/;
-    const integrantesGrupoUrlPattern = /https:\/\/www\.u-cursos\.cl\/\w+\/\d+\/\w+\/\w+\/\w+\/\w+\/\w+\/\w+\/integrantes*/;
-    if (integrantesUrlPattern.test(window.location.href) || integrantesGrupoUrlPattern.test(window.location.href)) {
-        añadirBotones();
+    async function markUsed() {
+        await UcursedntUtils.Storage.set('membersExportFirstUse', true);
+    }
+
+    function addStyles() {
+        if (document.getElementById('ucd-members-copy-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'ucd-members-copy-styles';
+        style.textContent = `
+            .ucd-members-role-copy { float: right; display: inline-flex; gap: 1em; font-weight: 400; font-size: .9em; }
+            .ucd-members-role-copy a { cursor: pointer; opacity: .7; padding: 0 .35em; }
+            .ucd-members-role-copy a + a { margin-left: .5em; }
+            .ucd-members-role-copy a:hover { opacity: 1; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    async function init() {
+        const table = findTable();
+        if (!table || document.getElementById('ucd-members-toolbar')) return;
+        const roles = readMembers(table);
+        if (!roles.some(r => r.members.length)) return;
+
+        UcursedntUtils.UI.ensureToolbarStyles();
+        addStyles();
+        const UI = UcursedntUtils.UI;
+
+        // ── Barra sobre la tabla ──
+        const toolbar = document.createElement('div');
+        toolbar.id = 'ucd-members-toolbar';
+        toolbar.className = 'ucd-toolbar';
+        toolbar.append(
+            UI.toolbarAction({
+                icon: 'fa-regular fa-table', label: 'Copiar tabla',
+                title: 'Copia cargo, número y nombre para pegar en Google Sheets, Excel o LibreOffice Calc',
+                onClick: async () => {
+                    await markUsed();
+                    return UcursedntUtils.DOM.copyToClipboard(Export.toDelimited(tableRows(readMembers(table)), '\t'));
+                }
+            }),
+            UI.toolbarAction({
+                icon: 'fa-regular fa-file-csv', label: 'CSV', title: 'Descarga los integrantes como archivo CSV',
+                onClick: async () => {
+                    const decimal = await Export.getDecimal();
+                    const course = UcursedntUtils.Ucursos.getCourseName() || document.title;
+                    Export.download(
+                        Export.toDelimited(tableRows(readMembers(table)), Export.csvSeparator(decimal)),
+                        `integrantes_${Export.slug(course)}.csv`
+                    );
+                    await markUsed();
+                }
+            }),
+            UI.toolbarAction({
+                icon: 'fa-regular fa-arrows-up-down', label: 'Solo nombres',
+                title: 'Copia todos los nombres en una columna (uno por línea)',
+                onClick: async () => {
+                    await markUsed();
+                    const names = readMembers(table).flatMap(r => r.members.map(m => m.name));
+                    return UcursedntUtils.DOM.copyToClipboard(names.join('\n'));
+                }
+            })
+        );
+        // El separador del CSV depende del decimal elegido (coma → ";"), por eso también aquí
+        const decimalLabel = await UI.decimalSelect();
+        decimalLabel.title = 'Separador del CSV: coma para planillas en inglés, punto y coma para planillas en español';
+        decimalLabel.querySelector('.ucd-toolbar-label').textContent = 'Planilla';
+        decimalLabel.querySelectorAll('option').forEach(option => {
+            option.textContent = option.value === ',' ? 'Español (;)' : 'Inglés (,)';
+        });
+        toolbar.appendChild(decimalLabel);
+        table.parentNode.insertBefore(toolbar, table);
+
+        // ── Enlaces por cargo ──
+        roles.forEach(role => {
+            if (!role.cell || !role.members.length) return;
+            const box = document.createElement('span');
+            box.className = 'ucd-members-role-copy';
+            const copyRole = (separator) => async (event) => {
+                event.preventDefault();
+                const fresh = readMembers(table).find(r => r.cell === role.cell);
+                const names = (fresh ? fresh.members : role.members).map(m => m.name);
+                await UcursedntUtils.DOM.copyToClipboard(names.join(separator));
+                await markUsed();
+                const icon = event.currentTarget.querySelector('i');
+                const original = icon.className;
+                icon.className = 'fa-regular fa-check';
+                setTimeout(() => { icon.className = original; }, 1500);
+            };
+            [['fa-regular fa-arrows-left-right', '\t', `Copiar ${role.role} en una fila`],
+             ['fa-regular fa-arrows-up-down', '\n', `Copiar ${role.role} en una columna`]].forEach(([icon, sep, title]) => {
+                const link = document.createElement('a');
+                link.href = '#';
+                link.setAttribute('role', 'button');
+                link.title = title;
+                link.setAttribute('aria-label', title);
+                const i = document.createElement('i');
+                i.className = icon;
+                link.appendChild(i);
+                link.addEventListener('click', copyRole(sep));
+                box.appendChild(link);
+            });
+            role.cell.appendChild(box);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
     }
 })();

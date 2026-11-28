@@ -28,6 +28,8 @@ async function cleanupDeprecatedAIData() {
 browser.runtime.onInstalled.addListener((details) => {
     console.log('U-Cursedn\'t extension installed/updated:', details.reason);
     if (details.reason === 'update') cleanupDeprecatedAIData();
+    // La bienvenida y el recorrido guiado (onboarding.js) se muestran en U-Cursos
+    if (details.reason === 'install') browser.tabs.create({ url: 'https://www.u-cursos.cl/' });
 });
 
 // ── Adjuntar archivos en asistentes IA ──────────────────────────────────────

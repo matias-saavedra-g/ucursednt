@@ -65,9 +65,9 @@
     ];
 
     const FEATURES = [
-        { id: 'easyCopyGrades', group: 'copy', service: 'notas', name: 'Copia fácil de notas', description: 'Botones para copiar notas en distintos formatos.',
+        { id: 'easyCopyGrades', group: 'copy', service: 'notas', name: 'Copia fácil de notas', description: 'Copia tus notas para Google Sheets, Excel o Calc, o descárgalas en CSV.',
           achievement: { name: 'Copia Fácil de Notas', rarity: 'common' } },
-        { id: 'easyCopyMembers', group: 'copy', service: 'integrantes', name: 'Copia fácil de integrantes', description: 'Copia el listado de integrantes del curso.',
+        { id: 'easyCopyMembers', group: 'copy', service: 'integrantes', name: 'Copia fácil de integrantes', description: 'Copia el listado de integrantes para una planilla o descárgalo en CSV.',
           achievement: { name: 'Copia Fácil de Miembros', rarity: 'common' } },
         { id: 'easyCopyCourseDetails', group: 'copy', service: 'datos_curso', name: 'Copia fácil de datos del curso', description: 'Copia el nombre y el código del curso con un clic.',
           achievement: { name: 'Copia Fácil de Datos del Curso', rarity: 'common' } },
@@ -86,7 +86,7 @@
           achievement: { name: 'Ventana Emergente de Calificaciones', rarity: 'rare' } },
         { id: 'resizePreviewPDF', group: 'courses', service: 'material_docente', name: 'Redimensionar vista previa de PDF', description: 'Ajusta la altura del visor de PDF.',
           achievement: { name: 'Redimensionar Vista Previa de PDF', rarity: 'rare' } },
-        { id: 'gradesWeights', group: 'courses', service: 'actas', name: 'Ponderador de notas', description: 'Agrega una columna de pesos a la página de notas y calcula tu nota final.',
+        { id: 'gradesWeights', group: 'courses', service: 'actas', name: 'Ponderador y simulador de notas', description: 'Pondera tus notas, agrega notas ficticias y calcula cuánto necesitas para aprobar.',
           achievement: { name: 'Ponderador de Notas', rarity: 'rare' } },
         { id: 'renameCourses', group: 'courses', service: 'mis_canales', name: 'Renombrar cursos', description: 'Ponle a cada curso el nombre que prefieras.',
           achievement: { name: 'Renombrar Cursos', rarity: 'epic' } },
@@ -111,7 +111,7 @@
         { id: 'footerCredit', group: 'interface', icon: 'heart', name: 'Crédito en el pie de página', description: 'Muestra el crédito del desarrollador al final de cada página.' },
 
         { id: 'aiChatPopup', group: 'assistant', image: 'images/ucursitos.png', name: 'Preguntar a la IA', description: 'UCursitos abre tu pregunta en Claude, ChatGPT, Gemini o Perplexity, con el contexto de la página si quieres.' },
-        { id: 'tourGuide', group: 'assistant', icon: 'map', name: 'Guía de usuario', description: 'Muestra avisos al descubrir funciones nuevas.', defaultEnabled: false }
+        { id: 'whatsNew', group: 'assistant', icon: 'map', name: 'Novedades al actualizar', description: 'Muestra qué cambió cada vez que la extensión se actualiza. El recorrido guiado se repite desde esta página.' }
     ];
 
     // ── 3. Logros por interacción (se desbloquean con flags que guardan otros scripts) ──
@@ -129,7 +129,11 @@
         { id: 'forumDownloadFirstUse', service: 'foro', name: 'Archivista del Foro', description: 'Descarga un foro por primera vez.', rarity: 'epic' },
         { id: 'systemThemeFirstUse', icon: 'contrast', name: 'Camaleón', description: 'Elige un tema que se adapta a tu sistema.', rarity: 'rare' },
         { id: 'gradesWeightsFirstUse', icon: 'calculator', name: 'Calculadora en Mano', description: 'Ingresa tu primer peso en el ponderador de notas.', rarity: 'rare' },
-        { id: 'aiProviderFirstUse', icon: 'send', name: 'Segunda Opinión', description: 'Envía contenido de U-Cursos a un asistente de IA.', rarity: 'epic' }
+        { id: 'gradesSimulatorFirstUse', icon: 'calculator', name: '¿Cuánto Necesito?', description: 'Calcula la nota que necesitas para aprobar un ramo con el simulador de notas.', rarity: 'epic' },
+        { id: 'gradesExportFirstUse', service: 'notas', name: 'Planilla Lista', description: 'Copia o descarga tus notas para pegarlas en una planilla.', rarity: 'common' },
+        { id: 'membersExportFirstUse', service: 'integrantes', name: 'Lista de Curso', description: 'Copia o descarga el listado de integrantes de un curso.', rarity: 'common' },
+        { id: 'aiProviderFirstUse', icon: 'send', name: 'Segunda Opinión', description: 'Envía contenido de U-Cursos a un asistente de IA.', rarity: 'epic' },
+        { id: 'onboardingCompleted', icon: 'map', name: 'Alumno Aplicado', description: 'Completa el recorrido guiado de U-Cursedn\'t.', rarity: 'rare' }
     ];
 
     // ── 4. Logros por acciones típicas de U-Cursos (los desbloquea ucursosActivity.js) ──

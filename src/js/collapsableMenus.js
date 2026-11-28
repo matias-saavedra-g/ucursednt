@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 (async function() {
     // Check if extension context is still valid
     
@@ -61,7 +44,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
             
             .collapsable-button:hover {
                 transform: scale(1.1);
-                background-color: rgba(34, 34, 34, 0.1) !important;
+                background-color: color-mix(in srgb, currentColor 12%, transparent) !important;
                 border-radius: 3px;
             }
             
@@ -114,7 +97,6 @@ if (typeof window.showExtensionAlert === 'undefined') {
                 // Add mouseover event for alert
                 let firstClick = await UcursedntUtils.Storage.get("collapsableMenusFirstClick") !== true;
                 if (firstClick) {
-                    window.showExtensionAlert("Puedes expandir o colapsar las secciones haciendo click en el botón que aparece al lado de cada título.");
                     await UcursedntUtils.Storage.set("collapsableMenusFirstClick", true); // Mark that the alert has been shown
                     firstClick = false; // Update the local variable to prevent further alerts
                 }

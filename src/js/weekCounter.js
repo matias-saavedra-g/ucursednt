@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 // Basado en https://github.com/Nyveon/tU-Cursos - Modificado por matias-saavedra-g
 // Auto-detecta semanas lectivas, soporta todas las vistas y almacena el calendario
 // en la memoria del navegador para optimizar el rendimiento.
@@ -433,7 +416,6 @@ if (typeof window.showExtensionAlert === 'undefined') {
         let firstHoverScheduleDate = await UcursedntUtils.Storage.get("scheduleDateFirstHover") !== true;
         async function showAlert() {
             if (firstHoverScheduleDate) {
-                window.showExtensionAlert("¡Ahora contamos semanas con precisión y guardamos la info para que cargue instantáneamente!");
                 await UcursedntUtils.Storage.set("scheduleDateFirstHover", true);
                 firstHoverScheduleDate = false;
             }

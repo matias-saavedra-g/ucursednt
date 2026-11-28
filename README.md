@@ -33,7 +33,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
       - [💥 Secciones Colapsables](#-secciones-colapsables)
       - [🔄 Autocarga de Páginas (Infinite Scroll)](#-autocarga-de-páginas-infinite-scroll)
       - [💬 Interacción con Foros](#-interacción-con-foros)
-      - [🧮 Ponderador de Notas](#-ponderador-de-notas)
+      - [🧮 Ponderador y Simulador de Notas](#-ponderador-y-simulador-de-notas)
       - [📖 Recortar Texto Largo ("Mucho Texto")](#-recortar-texto-largo-mucho-texto)
       - [📐 Redimensionar Vista Previa de PDF](#-redimensionar-vista-previa-de-pdf)
       - [🔊 Sonido de Entrega de Tareas](#-sonido-de-entrega-de-tareas)
@@ -46,7 +46,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
       - [🔘 Otras Realizaciones del Curso](#-otras-realizaciones-del-curso)
       - [✔ Ventana Emergente de Calificaciones](#-ventana-emergente-de-calificaciones)
   - [🏆 Sistema de Logros](#-sistema-de-logros)
-  - [🗺️ Guía de Usuario (Tour Guide)](#️-guía-de-usuario-tour-guide)
+  - [🗺️ Recorrido Guiado y Novedades](#️-recorrido-guiado-y-novedades)
   - [⚙️ Menú de Configuración](#️-menú-de-configuración)
 - [Instalación Local](#instalación-local)
   - [Chrome](#chrome)
@@ -81,14 +81,17 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 > Archivo: `easyCopyGrades.js`
 
-- Copia rápidamente tus notas en formato horizontal (para hojas de cálculo), vertical o como una suma (para calculadoras como Wolfram Alpha).
+- **Copiar tabla** (grupo, evaluación, fecha y nota) para pegar directo en Google Sheets, Excel o LibreOffice Calc, o descargarla en **CSV**.
+- Copia solo las notas en horizontal, vertical o como suma (para calculadoras como Wolfram Alpha).
+- Selector de decimales (punto o coma) para planillas en inglés o en español. Los botones viven en la barra del ponderador de notas.
 
 #### Copia Fácil de Miembros
 <img src="src/images/easyCopyMembers.png"/>
 
 > Archivo: `easyCopyMembers.js`
 
-- Agrega botones para copiar la lista de integrantes de un curso en formato horizontal o vertical, ideal para crear listas o informes.
+- Barra sobre la tabla para **copiar la tabla** (cargo, número y nombre) para una planilla, descargarla en **CSV** o copiar solo los nombres.
+- En cada cargo (Profesor, Auxiliar, Alumno…) hay enlaces para copiar esos nombres en horizontal o vertical.
 
 #### Copia Fácil de Datos del Curso
 <img src="src/images/easyCopyCourseDetails.png"/>
@@ -133,14 +136,16 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 - **Funciones IA:** Un menú desplegable nativo junto a "Reply" y "Permalink" permite copiar un post o el hilo completo, o enviarlo a Claude, ChatGPT, Gemini o Perplexity para resumirlo o analizarlo.
 
-#### 🧮 Ponderador de Notas
+#### 🧮 Ponderador y Simulador de Notas
 > Archivo: `gradesWeights.js`
 
 - Agrega una columna **Peso** a la tabla de notas y un campo **Peso del grupo** en cada grupo de evaluaciones (Casos prácticos, Tareas, Test...).
 - Muestra arriba de la tabla tu **nota final ponderada**, calculada como $\sum_j W_j \sum_i w_{ij}\, g_i$, donde $W_j$ es el peso del grupo $j$ y $w_{ij}$ el peso de la evaluación $i$ dentro de ese grupo.
 - Los campos vacíos se reparten en partes iguales el porcentaje que queda libre, así que funciona sin configurar nada. El grupo "Notas para el Acta" parte en 0% para no contar dos veces la nota oficial.
 - Si aún faltan notas, indica qué porcentaje del peso llevas evaluado y tu promedio sobre lo evaluado. Avisa cuando los pesos no suman 100%.
-- Los pesos se guardan por curso.
+- **Simulador:** en la columna **Simular** puedes reemplazar cualquier nota por una inventada o por $x$. Con **+ Evaluación** agregas evaluaciones ficticias a un grupo (los controles que faltan) y con **Agregar sección** creas grupos nuevos, como el Examen.
+- Todas las $x$ son la misma nota, y las evaluaciones sin nota también cuentan como $x$. Como la nota final es $K + C\,x$, calcula la nota mínima que necesitas en $x$ para aprobar (4,0 por defecto, editable). Ejemplo: un control justificado que se reemplaza por el examen → marca ese control con $x$ y agrega la sección Examen.
+- Los pesos y la simulación se guardan por curso.
 
 #### 📖 Recortar Texto Largo ("Mucho Texto")
 <img src="src/images/muchoTexto.png"/>
@@ -239,8 +244,14 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 ---
 
-## 🗺️ Guía de Usuario (Tour Guide)
-- **Modo Silencioso:** Centraliza las alertas informativas de primeros pasos (onboarding) mediante un interceptor global que evalúa las preferencias del usuario antes de desplegar popups invasivos.
+## 🗺️ Recorrido Guiado y Novedades
+
+> Archivo: `onboarding.js`
+
+- **Bienvenida:** Al instalar la extensión, U-Cursos muestra un diálogo con lo que hace la extensión, todas sus funciones y las novedades de la versión.
+- **Recorrido guiado:** Un panel flotante propone pasos cortos, casi todos en el foro de uno de tus cursos (copiar un post con Funciones IA, expandir un post largo, abrir Descargar Foro, preguntarle a UCursitos y revisar la configuración). Cada paso se marca solo al hacerlo y resalta el elemento en la página. Se puede saltar un paso o salir en cualquier momento, y repetir desde la configuración o el popup.
+- **Novedades al actualizar:** Si ya viste la bienvenida, cada actualización muestra los cambios desde la última versión que viste, leídos desde `changelog.html`. Se desactiva con la opción "Novedades al actualizar".
+- **Estilo nativo:** Usa los componentes de U-Cursos (`.boton`, `div.info`, `div.pill`, `div.porcentaje`) y sigue el tema activo.
 
 ---
 

@@ -1,150 +1,162 @@
-// easyCopyGrades.js
+// easyCopyGrades.js - Copia y exporta las notas del alumno
+// Agrega a la barra de acciones de la página de notas: copiar la tabla (para pegar en
+// Google Sheets, Excel o LibreOffice Calc), descargar CSV y copiar solo las notas en
+// suma (3.1 + 1.5 + …), horizontal (tabuladas) o vertical (una por línea).
+// Si el ponderador de notas (gradesWeights.js) está activo, la barra vive dentro de su
+// recuadro de resultados; si no, se coloca sobre la tabla.
 
 (async function() {
+    'use strict';
 
-    // Function to set an item in Chrome Storage
-    
+    if (window.easyCopyGradesLoaded) return;
+    window.easyCopyGradesLoaded = true;
 
-    // Function to get an item from Chrome Storage
-    
+    const settings = await UcursedntUtils.Storage.get('settings');
+    if (!settings || !settings.features || !settings.features.easyCopyGrades) return;
 
-    // Función para copiar texto al portapapeles
-    
+    const Export = UcursedntUtils.Export;
+    const TOOLBAR_ID = 'ucd-grades-copy';
 
-    // Función para obtener las notas del alumno
-    function getNotas() {
-        const notas = [];
-
-        // Obtener todos los elementos que coinciden
-        const notaElements = document.querySelectorAll('td.number.gris > h1 > span');
-
-        // Iterar sobre cada elemento y obtener el contenido de texto
-        for (const notaElement of notaElements) {
-            notas.push(notaElement.textContent.trim());
-        }
-
-        return notas;
+    function findGradesTable() {
+        return Array.from(document.querySelectorAll('#body table')).find(table =>
+            table.querySelector('thead th') && table.querySelector('tr.separador, tbody tr td h1')
+        ) || null;
     }
 
-    // Función para copiar las notas en formato horizontal, vertical o suma
-    function copiarNotas(formato) {
-        const notas = getNotas();
-        let text = '';
-
-        // Generar el texto según el formato especificado
-        if (formato === 'horizontal') {
-            text = notas.join('	'); // Separador tabulación para formato horizontal
-        } else if (formato === 'vertical') {
-            text = notas.join('\n'); // Separador nueva línea para formato vertical
-        } else if (formato === 'suma') {
-            text = notas.join(' + '); // Suma de notas en formato de suma
-        }
-
-        // Copiar al portapapeles y mostrar alerta
-        UcursedntUtils.DOM.copyToClipboard(text);
-        console.log('Notas copiadas al portapapeles en formato ' + formato);
-
-        // Cambia el ícono del botón de acuerdo con su formato a un checkmark por 2 segundos
-        if (formato === 'horizontal') {
-            const botonHorizontal = document.querySelector('thead > div > button:nth-child(2)');
-            UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-arrows-alt-h"></i>'), 2000);
-        } else if (formato === 'vertical') {
-            const botonVertical = document.querySelector('thead > div > button:nth-child(3)');
-            UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-arrows-alt-v"></i>'), 2000);
-        } else if (formato === 'suma') {
-            const botonSuma = document.querySelector('thead > div > button:nth-child(1)');
-            UcursedntUtils.DOM.safeSetHTML(botonSuma, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => UcursedntUtils.DOM.safeSetHTML(botonSuma, '<i class="fa-regular fa-plus"></i>'), 2000);
-        }
+    function textOf(element, removeSelector) {
+        if (!element) return '';
+        const clone = element.cloneNode(true);
+        if (removeSelector) clone.querySelectorAll(removeSelector).forEach(el => el.remove());
+        return clone.textContent.replace(/\s+/g, ' ').trim();
     }
 
-    // Añadir botones para copiar en diferentes formatos
-    /**
-     * Adds buttons to the page for copying grades.
-     */
-    function añadirBotones() {
-        const botonesContainer = document.createElement('div');
-        botonesContainer.style.position = 'absolute';
-        botonesContainer.style.top = '-35px';
-        botonesContainer.style.right = '0';
-        botonesContainer.style.marginRight = '20px';
-        botonesContainer.style.zIndex = '1000';
-        botonesContainer.style.textAlign = 'right';
-        // Inherits the color of the text
-        botonesContainer.style.color = "inherit";
+    // Filas nativas de la tabla (ignora las que agrega el ponderador)
+    function readGrades(table) {
+        const rows = [];
+        let group = '';
+        table.querySelectorAll('tbody tr').forEach(row => {
+            if (row.classList.contains('ucd-gw-added')) return;
+            if (row.classList.contains('separador')) {
+                group = textOf(row.querySelector('td'), '.ucd-gw-group');
+                return;
+            }
+            const nameCell = row.querySelector(':scope > td.string');
+            if (!nameCell || !nameCell.querySelector('h1')) return;
+            const gradeEl = row.querySelector(':scope > td.number.gris > h1 > span')
+                || (row.cells[1] && row.cells[1].querySelector('h1'));
+            const dateEl = nameCell.querySelector('h2 .only-excel');
+            rows.push({
+                group,
+                name: textOf(nameCell.querySelector('h1'), '.opcion'),
+                date: dateEl ? dateEl.textContent.trim() : '',
+                grade: gradeEl ? gradeEl.textContent.trim() : ''
+            });
+        });
+        return rows;
+    }
 
-        // Botón para copiar suma
-        const botonSuma = document.createElement('button');
-        UcursedntUtils.DOM.safeSetHTML(botonSuma, '<i class="fa-regular fa-plus"></i>'); // Icono FontAwesome para suma
-        botonSuma.title = 'Copiar Suma';
-        botonSuma.style.background = 'transparent';
-        botonSuma.style.border = 'transparent';
-        botonSuma.style.cursor = 'pointer';
-        botonSuma.style.marginRight = '0px';
-        botonSuma.style.color = "inherit";
-        botonSuma.onclick = () => {
-            copiarNotas('suma');
-            UcursedntUtils.DOM.safeSetHTML(botonSuma, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => {
-                UcursedntUtils.DOM.safeSetHTML(botonSuma, '<i class="fa-regular fa-plus"></i>');
-            }, 1000);
+    function tableRows(grades, decimal) {
+        return [['Grupo', 'Evaluación', 'Fecha', 'Nota']].concat(
+            grades.map(g => [g.group, g.name, g.date, Export.formatNumber(g.grade, decimal)])
+        );
+    }
+
+    async function copy(text) {
+        return UcursedntUtils.DOM.copyToClipboard(text);
+    }
+
+    async function markUsed() {
+        await UcursedntUtils.Storage.set('gradesExportFirstUse', true);
+    }
+
+    async function buildToolbar(table) {
+        UcursedntUtils.UI.ensureToolbarStyles();
+        const UI = UcursedntUtils.UI;
+
+        const bar = document.createElement('div');
+        bar.id = TOOLBAR_ID;
+        bar.className = 'ucd-toolbar-group';
+
+        const onlyGrades = async (separator) => {
+            const decimal = await Export.getDecimal();
+            const grades = readGrades(table).map(g => Export.formatNumber(g.grade, decimal)).filter(Boolean);
+            await markUsed();
+            return copy(grades.join(separator));
         };
-        botonesContainer.appendChild(botonSuma);
 
-        // Botón para copiar horizontalmente
-        const botonHorizontal = document.createElement('button');
-        UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-arrows-alt-h"></i>'); // Icono FontAwesome para horizontal
-        botonHorizontal.title = 'Copiar Horizontal';
-        botonHorizontal.style.background = 'transparent';
-        botonHorizontal.style.border = 'transparent';
-        botonHorizontal.style.cursor = 'pointer';
-        botonHorizontal.style.color = "inherit";
-        botonHorizontal.onclick = () => {
-            copiarNotas('horizontal');
-            UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => {
-                UcursedntUtils.DOM.safeSetHTML(botonHorizontal, '<i class="fa-regular fa-arrows-alt-h"></i>');
-            }, 1000);
-        };
-        botonesContainer.appendChild(botonHorizontal);
+        bar.append(
+            UI.toolbarAction({
+                icon: 'fa-regular fa-table', label: 'Copiar tabla',
+                title: 'Copia grupo, evaluación, fecha y nota para pegar en Google Sheets, Excel o LibreOffice Calc',
+                onClick: async () => {
+                    const decimal = await Export.getDecimal();
+                    await markUsed();
+                    return copy(Export.toDelimited(tableRows(readGrades(table), decimal), '\t'));
+                }
+            }),
+            UI.toolbarAction({
+                icon: 'fa-regular fa-file-csv', label: 'CSV', title: 'Descarga las notas como archivo CSV',
+                onClick: async () => {
+                    const decimal = await Export.getDecimal();
+                    const course = UcursedntUtils.Ucursos.getCourseName() || document.title;
+                    Export.download(
+                        Export.toDelimited(tableRows(readGrades(table), decimal), Export.csvSeparator(decimal)),
+                        `notas_${Export.slug(course)}.csv`
+                    );
+                    await markUsed();
+                }
+            }),
+            UI.toolbarAction({ icon: 'fa-regular fa-plus', label: 'Suma', title: 'Copia las notas como 3.1 + 1.5 + …', onClick: () => onlyGrades(' + ') }),
+            UI.toolbarAction({ icon: 'fa-regular fa-arrows-left-right', label: 'Horizontal', title: 'Copia las notas en una fila (separadas por tabulación)', onClick: () => onlyGrades('\t') }),
+            UI.toolbarAction({ icon: 'fa-regular fa-arrows-up-down', label: 'Vertical', title: 'Copia las notas en una columna (una por línea)', onClick: () => onlyGrades('\n') }),
+            await UI.decimalSelect()
+        );
+        return bar;
+    }
 
-        // Botón para copiar verticalmente
-        const botonVertical = document.createElement('button');
-        UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-arrows-alt-v"></i>'); // Icono FontAwesome para vertical
-        botonVertical.title = 'Copiar Vertical';
-        botonVertical.style.background = 'transparent';
-        botonVertical.style.border = 'transparent';
-        botonVertical.style.cursor = 'pointer';
-        botonVertical.style.color = "inherit";
-        botonVertical.onclick = () => {
-            copiarNotas('vertical');
-            UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-check"></i>');
-            setTimeout(() => {
-                UcursedntUtils.DOM.safeSetHTML(botonVertical, '<i class="fa-regular fa-arrows-alt-v"></i>');
-            }, 1000);
-        };
-        botonesContainer.appendChild(botonVertical);
+    // Coloca la barra en el recuadro del ponderador si existe; si no, sobre la tabla
+    function place(bar, table) {
+        const host = document.querySelector('.ucd-gw-summary .ucd-gw-toolbar');
+        if (host) {
+            host.prepend(bar);
+            return;
+        }
+        let wrapper = document.getElementById('ucd-grades-toolbar');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'ucd-grades-toolbar';
+            wrapper.className = 'ucd-toolbar';
+            const anchor = document.querySelector('.ucd-gw-summary') || table;
+            anchor.parentNode.insertBefore(wrapper, anchor);
+        }
+        wrapper.prepend(bar);
+    }
 
-        // Insertar los botones en el contenedor de notas
-        const notesStickyHead = document.querySelector("thead");
-        if (notesStickyHead) {
-            notesStickyHead.appendChild(botonesContainer);
+    async function init() {
+        const table = findGradesTable();
+        if (!table || document.getElementById(TOOLBAR_ID)) return;
+        if (!readGrades(table).length) return;
+        const bar = await buildToolbar(table);
+        place(bar, table);
+
+        // El ponderador puede montarse después: mover la barra a su recuadro cuando aparezca
+        if (!document.querySelector('.ucd-gw-summary .ucd-gw-toolbar')) {
+            const observer = new MutationObserver(() => {
+                const host = document.querySelector('.ucd-gw-summary .ucd-gw-toolbar');
+                if (!host) return;
+                observer.disconnect();
+                const wrapper = document.getElementById('ucd-grades-toolbar');
+                host.prepend(bar);
+                if (wrapper && !wrapper.children.length) wrapper.remove();
+            });
+            observer.observe(document.getElementById('body') || document.body, { childList: true, subtree: true });
+            setTimeout(() => observer.disconnect(), 10000);
         }
     }
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    const easyCopyGradesConfig = settings?.features?.easyCopyGrades;
-    if (!settings || !easyCopyGradesConfig) {
-        return;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
     }
-
-    // Verificar si estamos en la página de notas del alumno
-    // Cualquier después de notas/ seguido de cualquier cosa
-    const notasUrlPattern = /https:\/\/www\.u-cursos\.cl\/\w+\/\d+\/\w+\/\w+\/\w+\/notas*/;
-    if (notasUrlPattern.test(window.location.href)) {
-        añadirBotones();
-    }
-
 })();

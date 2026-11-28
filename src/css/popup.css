@@ -64,6 +64,7 @@ body {
     gap: 6px;
     text-decoration: none;
     width: 100%;
+    font-family: inherit;
     box-sizing: border-box;
 }
 

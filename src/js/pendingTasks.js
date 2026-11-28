@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 (async function() {
     // Function to set an item in Chrome Storage
     
@@ -100,7 +83,6 @@ if (typeof window.showExtensionAlert === 'undefined') {
         let firstHover = await UcursedntUtils.Storage.get("pendingTasksFirstHover") !== true;
         navigationItem.addEventListener('mouseover', async function() {
             if (firstHover) {
-                window.showExtensionAlert('¡Ahora te notificamos de tus tareas pendientes! Sugerimos definir "Tareas" como la página de inicio de U-Cursos.');
                 await UcursedntUtils.Storage.set("pendingTasksFirstHover", true); // Mark that the alert has been shown
                 firstHover = false; // Update the local variable to prevent further alerts
             }

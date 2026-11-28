@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 (async function() {
 
     // Function to set an item in Chrome Storage
@@ -64,7 +47,6 @@ if (typeof window.showExtensionAlert === 'undefined') {
             // Mostrar una alerta la primera vez que se hace clic en el botón
             let firstClick = await UcursedntUtils.Storage.get("otherRealizationsFirstClick") !== true;
             if (firstClick) {
-                window.showExtensionAlert("¡Nuevo atajo desbloqueado!");
                 await UcursedntUtils.Storage.set("otherRealizationsFirstClick", true); // Marcar que ya se mostró la alerta
             }
         });

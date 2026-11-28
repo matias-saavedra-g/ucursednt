@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 // Basado en https://github.com/Nyveon/tU-Cursos - Modificado por matias-saavedra-g el 2024.07.16
 
 (async function() {
@@ -124,7 +107,6 @@ if (typeof window.showExtensionAlert === 'undefined') {
             // 4. Attach event listener
             btn.addEventListener('click', async function () {
                 if (await UcursedntUtils.Storage.get("showMoreFirstClick") !== true) {
-                    window.showExtensionAlert("Mucho texto...");
                     await UcursedntUtils.Storage.set("showMoreFirstClick", true);
                 }
                 

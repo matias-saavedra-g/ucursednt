@@ -327,8 +327,135 @@
             }
         },
 
+        // ── 7b. Exportar tablas (copiar a planillas y descargar CSV) ─────────
+        // Google Sheets, Excel y LibreOffice Calc en español usan coma decimal; en ese caso
+        // el CSV va separado por ";" (lo que esperan esos programas) y los números con coma.
+        Export: {
+            DECIMAL_KEY: 'exportDecimalSeparator',
+
+            getDecimal: async function() {
+                const value = await window.UcursedntUtils.Storage.get(window.UcursedntUtils.Export.DECIMAL_KEY);
+                return value === ',' ? ',' : '.';
+            },
+
+            setDecimal: async function(value) {
+                await window.UcursedntUtils.Storage.set(window.UcursedntUtils.Export.DECIMAL_KEY, value === ',' ? ',' : '.');
+            },
+
+            // Números (o textos numéricos como "3.1") con el separador decimal elegido
+            formatNumber: function(value, decimal) {
+                if (value === null || value === undefined || value === '') return '';
+                const text = String(value).trim();
+                if (!/^-?\d+([.,]\d+)?$/.test(text)) return text;
+                return decimal === ',' ? text.replace('.', ',') : text.replace(',', '.');
+            },
+
+            // rows: string[][] → texto delimitado (TSV para pegar, CSV para descargar)
+            toDelimited: function(rows, separator) {
+                const escape = (cell) => {
+                    const text = String(cell === null || cell === undefined ? '' : cell);
+                    if (separator === '\t') return text.replace(/[\t\r\n]+/g, ' ');
+                    return /["\r\n]/.test(text) || text.includes(separator) ? `"${text.replace(/"/g, '""')}"` : text;
+                };
+                return rows.map(row => row.map(escape).join(separator)).join('\r\n');
+            },
+
+            csvSeparator: function(decimal) {
+                return decimal === ',' ? ';' : ',';
+            },
+
+            download: function(content, filename, mime = 'text/csv') {
+                // BOM para que Excel detecte UTF-8 (tildes y ñ)
+                const blob = new Blob(['﻿' + content], { type: `${mime};charset=utf-8` });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                setTimeout(() => { link.remove(); URL.revokeObjectURL(url); }, 1000);
+            },
+
+            slug: function(text, fallback = 'u-cursos') {
+                const clean = String(text || '')
+                    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+                    .replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_').slice(0, 60);
+                return clean || fallback;
+            }
+        },
+
         // ── 8. Toasts (estilo notificación de Steam) ────────────────────────
         UI: {
+            // Barra de acciones de la extensión (copiar, CSV…). Usa enlaces y selects nativos de
+            // U-Cursos, así toma los colores del tema activo; solo define el espaciado.
+            ensureToolbarStyles: function() {
+                if (document.getElementById('ucd-toolbar-styles')) return;
+                const style = document.createElement('style');
+                style.id = 'ucd-toolbar-styles';
+                style.textContent = `
+                    .ucd-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35em 1.1em; margin: .4em 0 .8em; }
+                    .ucd-toolbar .ucd-toolbar-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35em 1.1em; }
+                    .ucd-toolbar .ucd-toolbar-label { opacity: .7; }
+                    .ucd-toolbar a.ucd-tb-action { white-space: nowrap; cursor: pointer; }
+                    .ucd-toolbar a.ucd-tb-action > i { margin-right: .3em; }
+                    .ucd-toolbar a.file.csv { padding-left: 20px; background-size: 16px 16px; }
+                    .ucd-toolbar label { display: inline-flex; align-items: center; gap: .4em; margin: 0; font-weight: inherit; }
+                `;
+                document.head.appendChild(style);
+                window.UcursedntUtils.UI.ensureSelectStyles();
+            },
+
+            // Enlace de acción con ícono Font Awesome (incluido en U-Cursos). Al hacer clic muestra
+            // un check durante 1,5 s. onClick puede devolver false para no mostrarlo.
+            toolbarAction: function({ icon, label, title, className = '', onClick }) {
+                const link = document.createElement('a');
+                link.href = '#';
+                link.setAttribute('role', 'button');
+                link.className = `ucd-tb-action ${className}`.trim();
+                if (title) link.title = title;
+                const iconEl = document.createElement('i');
+                if (icon) iconEl.className = icon;
+                const text = document.createElement('span');
+                text.textContent = label;
+                if (icon) link.appendChild(iconEl);
+                link.appendChild(text);
+                link.addEventListener('click', async (event) => {
+                    event.preventDefault();
+                    let ok;
+                    try { ok = await onClick(event); } catch (error) { console.error(error); ok = false; }
+                    if (ok === false || !icon) return;
+                    iconEl.className = 'fa-regular fa-check';
+                    clearTimeout(link._ucdTimer);
+                    link._ucdTimer = setTimeout(() => { iconEl.className = icon; }, 1500);
+                });
+                return link;
+            },
+
+            // Select "Decimales: 3.1 / 3,1" compartido por las funciones de copia
+            decimalSelect: async function(onChange) {
+                const Export = window.UcursedntUtils.Export;
+                const label = document.createElement('label');
+                label.title = 'Separador decimal al copiar o descargar. Usa coma si tu planilla está en español.';
+                const text = document.createElement('span');
+                text.className = 'ucd-toolbar-label';
+                text.textContent = 'Decimales';
+                const select = document.createElement('select');
+                select.className = 'ucd-select';
+                [['.', 'Punto (3.5)'], [',', 'Coma (3,5)']].forEach(([value, name]) => {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = name;
+                    select.appendChild(option);
+                });
+                select.value = await Export.getDecimal();
+                select.addEventListener('change', async () => {
+                    await Export.setDecimal(select.value);
+                    if (typeof onChange === 'function') onChange(select.value);
+                });
+                label.append(text, select);
+                return label;
+            },
+
             // Select compacto que conserva el estilo nativo del tema de U-Cursos (como #escala o #id_tema).
             // Lo comparten el selector de temas del footer y las funciones IA del foro.
             ensureSelectStyles: function() {
@@ -508,5 +635,10 @@
 
     // Date
     window.startOfWeek = window.UcursedntUtils.Date.startOfWeek;
+
+    // Avisos: toast en vez de alert() bloqueante
+    window.showExtensionAlert = function(message) {
+        window.UcursedntUtils.UI.toast({ title: String(message) });
+    };
 
 })();

@@ -1,20 +1,3 @@
-// Auto-injected extension alert wrapper (Tour Guide feature)
-if (typeof window.showExtensionAlert === 'undefined') {
-    window.showExtensionAlert = function(message) {
-        if (typeof browser !== 'undefined' && browser.storage) {
-            browser.storage.sync.get(['settings']).then(res => {
-                // Suppress the alert if tourGuide is explicitly disabled
-                if (res && res.settings && res.settings.features && res.settings.features.tourGuide === false) {
-                    return; 
-                }
-                alert(message);
-            }).catch(() => alert(message));
-        } else {
-            alert(message);
-        }
-    };
-}
-
 // forumDownload.js - Download forum posts across multiple pages
 // Adds a minimalist dropdown to forum pages to bulk-download threads as TXT/JSON/CSV
 
@@ -231,16 +214,13 @@ if (typeof window.showExtensionAlert === 'undefined') {
     margin-bottom: 10px;
 }
 
-/* Panel — mirrors .forum-ia-menu */
+/* Panel: the animated wrapper has no background of its own. The inner box takes
+   U-Cursos' native .box style, so it follows the active theme (light or dark). */
 #fdt-panel {
     position: relative;
     max-height: 0;
     opacity: 0;
     margin-top: 0;
-    background: #fff;
-    border: 1px solid rgba(0,0,0,0.12);
-    border-radius: 6px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     min-width: 260px;
     overflow: hidden;
     pointer-events: none;
@@ -253,15 +233,16 @@ if (typeof window.showExtensionAlert === 'undefined') {
     pointer-events: auto;
 }
 
-/* Panel inner padding */
-#fdt-panel-inner {
+#fdt-panel-inner.box {
+    box-sizing: border-box;
+    margin: 0;
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     font-size: 12px;
+    background-color: var(--body-bg, Canvas);
     color: inherit;
-    font-family: inherit;
 }
 
 /* Rows inside the panel */
@@ -277,19 +258,10 @@ if (typeof window.showExtensionAlert === 'undefined') {
     gap: 4px;
     white-space: nowrap;
 }
-.fdt-row input[type=number],
-.fdt-row select {
-    border: 1px solid rgba(0,0,0,0.2);
-    border-radius: 4px;
-    font-size: 12px;
-    padding: 2px 5px;
-    background: #fafafa;
-    color: inherit;
-    outline: none;
-    font-family: inherit;
+/* Inputs and selects keep U-Cursos' native (themed) look; only the size changes. */
+.fdt-row input[type=number] {
+    width: 4.5em; height: auto; margin: 0; padding: .2em .4em; font-size: inherit;
 }
-.fdt-row input[type=number] { width: 52px; }
-.fdt-row select { cursor: pointer; }
 
 .fdt-action-row {
     display: flex;
@@ -316,7 +288,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
 .fdt-dl-btn:hover { opacity: 1; }
 .fdt-dl-btn:disabled { opacity: 0.3; cursor: not-allowed; text-decoration: none; }
 .fdt-cancel-btn {
-    color: #c0392b;
+    color: #e74c3c;
 }
 
 /* Progress */
@@ -327,7 +299,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
 }
 .fdt-bar-wrap {
     height: 4px;
-    background: rgba(0,0,0,0.1);
+    background: color-mix(in srgb, currentColor 15%, transparent);
     border-radius: 2px;
     overflow: hidden;
 }
@@ -366,6 +338,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
 
         const inner = document.createElement('div');
         inner.id = 'fdt-panel-inner';
+        inner.className = 'box';
         UcursedntUtils.DOM.safeSetHTML(inner, `
 <div class="fdt-row">
     <label>P&aacute;gs.&nbsp;<input type="number" id="fdt-from" min="1" max="${totalPages}" value="1"> &ndash; <input type="number" id="fdt-to" min="1" max="${totalPages}" value="${totalPages}"></label>
@@ -373,7 +346,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
 </div>
 <div class="fdt-row">
     <label>Formato&nbsp;
-        <select id="fdt-format">
+        <select id="fdt-format" class="ucd-select">
             <option value="txt">Texto (.txt)</option>
             <option value="json">JSON (.json)</option>
             <option value="csv">CSV (.csv)</option>
@@ -532,6 +505,7 @@ if (typeof window.showExtensionAlert === 'undefined') {
     function init() {
         const totalPages = detectTotalPages();
         addStyles();
+        UcursedntUtils.UI.ensureSelectStyles();
         buildWidget(totalPages);
     }
 
