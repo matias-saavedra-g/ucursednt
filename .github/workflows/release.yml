@@ -3,6 +3,8 @@ name: Build & Release
 # Builds the Chrome and Firefox packages with scripts/build.py and uploads
 # them to a GitHub Release tagged v<version> (taken from the manifests).
 # Runs automatically when a manifest version changes on main, or manually.
+# When it creates a new release it also calls publish.yml to submit that version
+# to the Chrome Web Store and addons.mozilla.org.
 
 on:
   push:
@@ -27,6 +29,8 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.existing.outputs.exists == 'false' }}
 
     steps:
       - name: Checkout repository
@@ -97,3 +101,12 @@ jobs:
             dist/chrome_v${{ steps.version.outputs.version }}.zip \
             dist/firefox_v${{ steps.version.outputs.version }}.zip \
             --clobber
+
+  publish:
+    needs: release
+    if: needs.release.outputs.created == 'true'
+    permissions:
+      contents: read
+      id-token: write   # publish.yml authenticates to the Chrome Web Store with GitHub OIDC
+    uses: ./.github/workflows/publish.yml
+    secrets: inherit

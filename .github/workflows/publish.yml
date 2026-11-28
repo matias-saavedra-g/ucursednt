@@ -1,34 +1,200 @@
-name: Publish to Chrome Web Store
+name: Publish to stores
+
+# Builds the extension with scripts/build.py and submits the new version to the
+# Chrome Web Store (API v2) and to addons.mozilla.org (listed channel).
+#
+# Runs automatically from release.yml after it creates a new release (a release created
+# with GITHUB_TOKEN can't trigger other workflows, so release.yml calls this one directly),
+# or manually from the Actions tab. Both stores reject a version they already have, so bump
+# the version in src/manifest_*.json before publishing again.
+#
+# Secrets (a store whose secrets are missing is skipped with a notice, not a failure):
+#   Chrome  CHROME_EXTENSION_ID, CWS_PUBLISHER_ID and one of:
+#             CWS_WIF_PROVIDER + CWS_SERVICE_ACCOUNT    (recommended: keyless Workload Identity Federation)
+#             CHROME_CLIENT_ID + CHROME_CLIENT_SECRET + CHROME_REFRESH_TOKEN  (OAuth user credentials)
+#   Firefox AMO_JWT_ISSUER, AMO_JWT_SECRET
+# See docs/STORE_PUBLISHING.md for how to create them.
 
 on:
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
+    inputs:
+      store:
+        description: "Store(s) to publish to"
+        type: choice
+        options: [both, chrome, firefox]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-stores
+  cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Package extension
-        run: |
-          zip -r extension.zip . \
-            --exclude "*.git*" \
-            --exclude ".github/*" \
-            --exclude "docs/*" \
-            --exclude "*.md" \
-            --exclude "*.zip"
-
-      - name: Upload & Publish to Chrome Web Store
-        uses: furkanipek/chrome-extension-action@v1.0.1
+      - uses: actions/setup-python@v5
         with:
-          extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
-          extension-file: extension.zip
-          client-id: ${{ secrets.CHROME_CLIENT_ID }}
-          client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
-          refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
-          publish: true
-          tester: false
+          python-version: "3.12"
+
+      - name: Read version
+        id: version
+        run: |
+          echo "version=$(python -c "import json; print(json.load(open('src/manifest_chrome.json', encoding='utf-8'))['version'])")" >> "$GITHUB_OUTPUT"
+
+      - name: Build extension
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python scripts/build.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: |
+            dist/chrome_v*.zip
+            dist/firefox/
+          if-no-files-found: error
+
+  chrome:
+    needs: build
+    if: github.event_name != 'workflow_dispatch' || inputs.store != 'firefox'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # GitHub OIDC token for Workload Identity Federation
+    env:
+      EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+      PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      WIF_PROVIDER: ${{ secrets.CWS_WIF_PROVIDER }}
+      SA_EMAIL: ${{ secrets.CWS_SERVICE_ACCOUNT }}
+      CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
+    steps:
+      - name: Check credentials
+        id: creds
+        run: |
+          if [ -z "$EXTENSION_ID" ] || [ -z "$PUBLISHER_ID" ]; then
+            echo "::notice::Chrome skipped: CHROME_EXTENSION_ID or CWS_PUBLISHER_ID is not set."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+          elif [ -n "$WIF_PROVIDER" ] && [ -n "$SA_EMAIL" ]; then
+            echo "mode=wif" >> "$GITHUB_OUTPUT"
+          elif [ -n "$CLIENT_ID" ] && [ -n "$CLIENT_SECRET" ] && [ -n "$REFRESH_TOKEN" ]; then
+            echo "mode=oauth" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Chrome skipped: set CWS_WIF_PROVIDER + CWS_SERVICE_ACCOUNT, or CHROME_CLIENT_ID + CHROME_CLIENT_SECRET + CHROME_REFRESH_TOKEN."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v4
+        if: steps.creds.outputs.mode != 'skip'
+        with:
+          name: dist
+          path: dist
+
+      # Keyless: exchanges the GitHub OIDC token for a short-lived token of the service account
+      - name: Access token (Workload Identity Federation)
+        id: sa
+        if: steps.creds.outputs.mode == 'wif'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.CWS_WIF_PROVIDER }}
+          service_account: ${{ secrets.CWS_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+
+      - name: Upload and publish
+        if: steps.creds.outputs.mode != 'skip'
+        env:
+          SA_TOKEN: ${{ steps.sa.outputs.access_token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          API="https://chromewebstore.googleapis.com"
+          ITEM="publishers/$PUBLISHER_ID/items/$EXTENSION_ID"
+          ZIP="dist/chrome_v$VERSION.zip"
+
+          if [ -n "${SA_TOKEN:-}" ]; then
+            TOKEN="$SA_TOKEN"
+          else
+            TOKEN=$(curl -sS --fail-with-body https://oauth2.googleapis.com/token \
+              --data-urlencode "client_id=$CLIENT_ID" \
+              --data-urlencode "client_secret=$CLIENT_SECRET" \
+              --data-urlencode "refresh_token=$REFRESH_TOKEN" \
+              --data-urlencode "grant_type=refresh_token" | jq -r .access_token)
+          fi
+          echo "::add-mask::$TOKEN"
+          AUTH="Authorization: Bearer $TOKEN"
+
+          echo "Uploading $ZIP"
+          UPLOAD=$(curl -sS --fail-with-body -X POST -H "$AUTH" -T "$ZIP" "$API/upload/v2/$ITEM:upload")
+          echo "$UPLOAD" | jq .
+          STATE=$(echo "$UPLOAD" | jq -r '.uploadState // "UPLOAD_STATE_UNSPECIFIED"')
+
+          # Large packages are processed asynchronously: poll until the upload settles
+          for i in $(seq 1 30); do
+            case "$STATE" in IN_PROGRESS|UPLOAD_IN_PROGRESS) ;; *) break ;; esac
+            sleep 10
+            STATE=$(curl -sS --fail-with-body -H "$AUTH" "$API/v2/$ITEM:fetchStatus" | jq -r '.lastAsyncUploadState // "UPLOAD_STATE_UNSPECIFIED"')
+            echo "Upload state: $STATE"
+          done
+          if [ "$STATE" != "SUCCEEDED" ]; then
+            echo "::error::Chrome Web Store upload did not succeed (state: $STATE)."
+            exit 1
+          fi
+
+          echo "Submitting for review"
+          curl -sS --fail-with-body -X POST -H "$AUTH" -H "Content-Type: application/json" \
+            -d '{"publishType":"DEFAULT_PUBLISH"}' "$API/v2/$ITEM:publish" | jq .
+
+          curl -sS --fail-with-body -H "$AUTH" "$API/v2/$ITEM:fetchStatus" | jq '{submitted: .submittedItemRevisionStatus, published: .publishedItemRevisionStatus}'
+          echo "::notice::Chrome $VERSION submitted for review."
+
+  firefox:
+    needs: build
+    if: github.event_name != 'workflow_dispatch' || inputs.store != 'chrome'
+    runs-on: ubuntu-latest
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - name: Check credentials
+        id: creds
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::notice::Firefox skipped: AMO_JWT_ISSUER or AMO_JWT_SECRET is not set."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v4
+        if: steps.creds.outputs.skip != 'true'
+        with:
+          name: dist
+          path: dist
+
+      - uses: actions/setup-node@v4
+        if: steps.creds.outputs.skip != 'true'
+        with:
+          node-version: "22"
+
+      # Listed versions go to AMO review; --approval-timeout 0 submits without waiting for it
+      - name: Submit to addons.mozilla.org
+        if: steps.creds.outputs.skip != 'true'
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          npx --yes web-ext@8 sign \
+            --source-dir dist/firefox \
+            --artifacts-dir web-ext-artifacts \
+            --channel listed \
+            --approval-timeout 0 \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET"
+          echo "::notice::Firefox $VERSION submitted to AMO for review."
