@@ -64,7 +64,23 @@ jobs:
 
       - name: Build extension
         if: steps.existing.outputs.exists == 'false' || inputs.overwrite == true
+        env:
+          PYTHONIOENCODING: utf-8
         run: python scripts/build.py
+
+      - uses: actions/setup-node@v4
+        if: steps.existing.outputs.exists == 'false' || inputs.overwrite == true
+        with:
+          node-version: "24"
+          cache: npm
+
+      # Same checks as check.yml: a failing lint or test blocks the release (and the store upload)
+      - name: Lint and test
+        if: steps.existing.outputs.exists == 'false' || inputs.overwrite == true
+        run: |
+          npm ci
+          npm run lint
+          npm test
 
       - name: Upload build log
         if: always() && (steps.existing.outputs.exists == 'false' || inputs.overwrite == true)

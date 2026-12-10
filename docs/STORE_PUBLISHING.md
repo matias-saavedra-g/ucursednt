@@ -1,11 +1,13 @@
 # Publicación automática en Chrome Web Store y Firefox Add-ons
 
-`.github/workflows/publish.yml` compila la extensión con `scripts/build.py` y envía la versión a
-revisión en ambas tiendas. Se ejecuta:
+`.github/workflows/publish.yml` envía a revisión en ambas tiendas los mismos zips que
+`release.yml` adjuntó al release `v<versión>` de GitHub (no vuelve a compilar; antes corre
+`web-ext lint` sobre el paquete de Firefox). Se ejecuta:
 
 - **Automáticamente** cuando `release.yml` crea un release nuevo (es decir, al subir a `main` un cambio
   de versión en `src/manifest.base.json`).
-- **A mano** desde *Actions → Publish to stores → Run workflow*, eligiendo `both`, `chrome` o `firefox`.
+- **A mano** desde *Actions → Publish to stores → Run workflow*, eligiendo `both`, `chrome` o `firefox`
+  (el release de esa versión tiene que existir).
 
 Las tiendas rechazan una versión que ya tienen: sube la versión en `src/manifest.base.json` antes de publicar.
 Si faltan los secretos de una tienda, ese job se salta con un aviso (no falla).
