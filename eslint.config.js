@@ -20,7 +20,6 @@ export default [
             'archive/**',
             'node_modules/**',
             'scripts/logs/**',
-            'src/js/browser-polyfill.min.js',
             'src/js/core/browser-polyfill.min.js'
         ]
     },

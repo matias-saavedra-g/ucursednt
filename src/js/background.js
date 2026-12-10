@@ -2,7 +2,7 @@
 
 // En Chrome el service worker no recibe el polyfill desde el manifest
 if (typeof browser === 'undefined' && typeof importScripts === 'function') {
-    importScripts('browser-polyfill.min.js');
+    importScripts('core/browser-polyfill.min.js');
 }
 
 // Datos del antiguo chat IA con API de Gemini (retirado en 26.10.1).
@@ -150,7 +150,7 @@ async function openAndAttach(payload, { reuseTabId, openerTab } = {}) {
         : await browser.tabs.create({ url: target.url, index: openerTab ? openerTab.index + 1 : undefined, openerTabId: openerTab ? openerTab.id : undefined });
 
     await waitForTabLoad(tab.id, new URL(target.url).origin);
-    await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['js/aiAttach.js'] });
+    await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['js/injected/aiAttach.js'] });
     const [injection] = await browser.scripting.executeScript({
         target: { tabId: tab.id },
         func: data => window.ucdAttachFile(data),

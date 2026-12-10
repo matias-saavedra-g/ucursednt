@@ -25,10 +25,10 @@
         "*://*.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/otrasRealizaciones.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/otrasRealizaciones.js"
       ]
     },
     {
@@ -36,10 +36,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/navigationAnimations.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/navigationAnimations.js"
       ],
       "run_at": "document_idle"
     },
@@ -48,10 +48,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/notas/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/easyCopyGrades.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/easyCopyGrades.js"
       ],
       "run_at": "document_end"
     },
@@ -60,10 +60,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/notas/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/gradesWeights.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/gradesWeights.js"
       ],
       "run_at": "document_end"
     },
@@ -73,10 +73,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/*/*/*/integrantes/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/easyCopyMembers.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/easyCopyMembers.js"
       ],
       "run_at": "document_end"
     },
@@ -86,10 +86,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/horario_curso/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/weekCounter.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/weekCounter.js"
       ],
       "run_at": "document_end"
     },
@@ -98,10 +98,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/notas/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/popupGrading.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/popupGrading.js"
       ],
       "run_at": "document_end"
     },
@@ -110,10 +110,10 @@
         "*://*.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/resizePreviewPDF.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/resizePreviewPDF.js"
       ],
       "run_at": "document_end"
     },
@@ -123,10 +123,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/material_alumnos/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/materialAI.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/materialAI.js"
       ],
       "run_at": "document_end"
     },
@@ -135,10 +135,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/muchoTexto.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/muchoTexto.js"
       ],
       "run_at": "document_end"
     },
@@ -147,11 +147,11 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/forumInteraction.js",
-        "js/forumDownload.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/forumInteraction.js",
+        "js/features/forumDownload.js"
       ],
       "run_at": "document_end"
     },
@@ -162,10 +162,10 @@
         "*://*.u-cursos.cl/logros/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/moduleButtons.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/core/moduleButtons.js"
       ],
       "run_at": "document_end"
     },
@@ -174,11 +174,11 @@
         "*://*.u-cursos.cl/logros/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/extensionPages.js",
-        "js/achievementsGen.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/pages/extensionPages.js",
+        "js/pages/achievementsGen.js"
       ],
       "run_at": "document_end"
     },
@@ -187,11 +187,11 @@
         "*://*.u-cursos.cl/ucursednt/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/extensionPages.js",
-        "js/menuGen.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/pages/extensionPages.js",
+        "js/pages/menuGen.js"
       ],
       "run_at": "document_end"
     },
@@ -200,10 +200,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/onboarding.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/onboarding.js"
       ],
       "run_at": "document_end"
     },
@@ -212,10 +212,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/pendingTasks.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/pendingTasks.js"
       ],
       "run_at": "document_end"
     },
@@ -224,10 +224,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/easyCopyCourseDetails.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/easyCopyCourseDetails.js"
       ],
       "run_at": "document_end"
     },
@@ -236,10 +236,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/renameCourses.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/renameCourses.js"
       ],
       "run_at": "document_end"
     },
@@ -248,10 +248,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/easterEgg.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/easterEgg.js"
       ],
       "run_at": "document_end"
     },
@@ -260,10 +260,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/pendingNotifications.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/pendingNotifications.js"
       ],
       "run_at": "document_end"
     },
@@ -272,10 +272,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/collapsableMenus.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/collapsableMenus.js"
       ],
       "run_at": "document_end"
     },
@@ -284,10 +284,10 @@
         "*://www.u-cursos.cl/*/*/*/*/*/tareas*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/taskSubmissionSound.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/taskSubmissionSound.js"
       ],
       "run_at": "document_end"
     },
@@ -296,10 +296,10 @@
         "*://*.u-cursos.cl/*/*/*/*/*/tareas/detalle*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/tareaPrefill.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/tareaPrefill.js"
       ],
       "run_at": "document_end"
     },
@@ -308,10 +308,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/askAI.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/askAI.js"
       ],
       "run_at": "document_end"
     },
@@ -320,10 +320,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/footerCredit.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/footerCredit.js"
       ],
       "run_at": "document_end"
     },
@@ -332,10 +332,10 @@
         "*://www.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/systemTheme.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/systemTheme.js"
       ],
       "run_at": "document_end"
     },
@@ -344,12 +344,12 @@
         "*://*.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/fuzzySearchHelper.js",
-        "js/fuzzySearch.js",
-        "js/autoPreload.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/features/fuzzySearchHelper.js",
+        "js/features/fuzzySearch.js",
+        "js/features/autoPreload.js"
       ],
       "run_at": "document_end"
     },
@@ -358,11 +358,11 @@
         "*://*.u-cursos.cl/*"
       ],
       "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/achievementToast.js",
-        "js/ucursosActivity.js"
+        "js/core/browser-polyfill.min.js",
+        "js/core/utilities.js",
+        "js/core/catalog.js",
+        "js/core/achievementToast.js",
+        "js/core/ucursosActivity.js"
       ],
       "run_at": "document_end"
     }

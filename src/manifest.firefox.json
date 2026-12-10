@@ -12,7 +12,7 @@
   },
   "background": {
     "scripts": [
-      "js/browser-polyfill.min.js",
+      "js/core/browser-polyfill.min.js",
       "js/background.js"
     ]
   }
