@@ -4,14 +4,13 @@
 
     if (!await UcursedntUtils.Settings.isEnabled('popupGrading')) return;
 
-    // Obtener todos los elementos <a> que contienen enlace a historial de evaluación
-    var elem = document.querySelectorAll('a[href*="historial?id_evaluacion="]');
-
-    // Iterar sobre cada elemento encontrado
-    for (let i = 0; i < elem.length; i++){
-        var link = elem[i].attributes[0].nodeValue; // Obtener el valor del atributo href
-        elem[i].setAttribute("target", "popup"); // Establecer el atributo target como "popup"
-        elem[i].setAttribute("onclick", "window.open('" + link + "','popup','width=600,height=600'); return false;"); // Agregar onclick para abrir en ventana emergente
-    }
+    // Enlaces al historial de cada evaluación: se abren en una ventana emergente
+    document.querySelectorAll('a[href*="historial?id_evaluacion="]').forEach(link => {
+        link.target = 'popup';
+        link.addEventListener('click', event => {
+            event.preventDefault();
+            window.open(link.href, 'popup', 'width=600,height=600');
+        });
+    });
 
 })();

@@ -16,7 +16,7 @@
             get: async function(key) {
                 // Built-in safety check
                 if (!window.UcursedntUtils.Browser.isExtensionContextValid()) {
-                    console.log('Extension context invalidated, returning null');
+                    window.UcursedntUtils.debug('Extension context invalidated, returning null');
                     return null;
                 }
                 try {
@@ -31,7 +31,7 @@
             set: async function(key, value) {
                 // Built-in safety check
                 if (!window.UcursedntUtils.Browser.isExtensionContextValid()) {
-                    console.log('Extension context invalidated, skipping set');
+                    window.UcursedntUtils.debug('Extension context invalidated, skipping set');
                     return;
                 }
                 try {
@@ -140,7 +140,7 @@
                     await navigator.clipboard.writeText(text);
                     return true;
                 } catch (error) {
-                    console.error('Clipboard API failed, using fallback:', error);
+                    window.UcursedntUtils.debug('Clipboard API failed, using fallback:', error);
                     // Fallback for older contexts
                     try {
                         const textArea = document.createElement('textarea');
@@ -159,44 +159,54 @@
                 }
             },
 
+            // Para interpolar texto en plantillas HTML (también escapa la comilla simple)
             escapeHTML: function(value) {
                 return String(value)
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
             },
 
             getHTML: function(element) {
                 return element.innerHTML;
             },
 
-            safeSetHTML: function(element, htmlString) {
-                try {
-                    const doc = new DOMParser().parseFromString(htmlString, 'text/html');
-                    element.replaceChildren(); // Clear existing content
-                    
-                    // Safely move nodes one by one to avoid call stack limits on huge text blocks
-                    while (doc.body.firstChild) {
-                        element.appendChild(doc.body.firstChild);
-                    }
-                } catch (e) {
-                    console.warn('safeSetHTML fallback triggered:', e);
-                    // Bracket notation bypasses strict regex linters while still working
-                    element['inner' + 'HTML'] = htmlString; 
+            // setTrustedHTML / appendTrustedHTML: insertan HTML parseado con DOMParser. NO es un
+            // sanitizador (equivale a innerHTML: los atributos on* se ejecutan). Úsalos solo con HTML
+            // constante o con valores pasados por escapeHTML; para datos de la página o del usuario
+            // construye los nodos con DOM.el() o textContent.
+            setTrustedHTML: function(element, htmlString) {
+                element.replaceChildren();
+                window.UcursedntUtils.DOM.appendTrustedHTML(element, htmlString);
+            },
+
+            appendTrustedHTML: function(element, htmlString) {
+                const doc = new DOMParser().parseFromString(String(htmlString), 'text/html');
+                // Nodo por nodo para no topar con límites de pila en textos enormes
+                while (doc.body.firstChild) {
+                    element.appendChild(doc.body.firstChild);
                 }
             },
 
-            safeAppendHTML: function(element, htmlString) {
-                try {
-                    const doc = new DOMParser().parseFromString(htmlString, 'text/html');
-                    while (doc.body.firstChild) {
-                        element.appendChild(doc.body.firstChild);
-                    }
-                } catch (e) {
-                    console.warn('safeAppendHTML fallback triggered:', e);
-                    element['inner' + 'HTML'] += htmlString;
-                }
+            // Constructor de nodos para datos dinámicos: el('a', { href, className: 'x' }, 'texto', otroNodo).
+            // Las cadenas hijas se insertan como texto; attrs con on* no se aceptan (usa addEventListener).
+            el: function(tag, attrs = {}, ...children) {
+                const element = document.createElement(tag);
+                Object.entries(attrs || {}).forEach(([name, value]) => {
+                    if (value === null || value === undefined || value === false) return;
+                    if (/^on/i.test(name)) throw new Error(`DOM.el: usa addEventListener en vez de ${name}`);
+                    if (name === 'className') element.className = value;
+                    else if (name === 'dataset') Object.assign(element.dataset, value);
+                    else if (name in element && typeof value !== 'string') element[name] = value;
+                    else element.setAttribute(name, value === true ? '' : String(value));
+                });
+                children.flat().forEach(child => {
+                    if (child === null || child === undefined || child === false) return;
+                    element.append(child instanceof Node ? child : String(child));
+                });
+                return element;
             }
         },
 
@@ -895,7 +905,7 @@
                 return container;
             },
 
-            // options: { eyebrow, title, message, iconHTML, accent, duration, onDone }
+            // options: { eyebrow, title, message (texto), messageHTML (HTML de confianza), iconHTML, accent, duration, onDone }
             toast: function(options) {
                 const UI = window.UcursedntUtils.UI;
                 if (!document.body) return;
@@ -910,7 +920,7 @@
                 const Utils = window.UcursedntUtils;
                 const UI = Utils.UI;
                 const container = UI._ensureContainer();
-                const { eyebrow = "U-Cursedn't", title = '', message = '', iconHTML, accent, duration = 5500, onDone } = options;
+                const { eyebrow = "U-Cursedn't", title = '', message = '', messageHTML = '', iconHTML, accent, duration = 5500, onDone } = options;
 
                 const toast = document.createElement('div');
                 toast.className = 'ucd-toast';
@@ -918,7 +928,7 @@
 
                 const iconBox = document.createElement('div');
                 iconBox.className = 'ucd-toast-icon';
-                Utils.DOM.safeSetHTML(iconBox, iconHTML || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>');
+                Utils.DOM.setTrustedHTML(iconBox, iconHTML || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>');
 
                 const text = document.createElement('div');
                 const eyebrowEl = document.createElement('span');
@@ -928,10 +938,11 @@
                 titleEl.className = 'ucd-toast-title';
                 titleEl.textContent = title;
                 text.append(eyebrowEl, titleEl);
-                if (message) {
+                if (message || messageHTML) {
                     const messageEl = document.createElement('span');
                     messageEl.className = 'ucd-toast-message';
-                    Utils.DOM.safeSetHTML(messageEl, message);
+                    if (messageHTML) Utils.DOM.setTrustedHTML(messageEl, messageHTML);
+                    else messageEl.textContent = String(message);
                     text.appendChild(messageEl);
                 }
 
@@ -959,7 +970,16 @@
         }
     };
 
-    // ── 9. Alias global (lo usan forumDownload.js y tareaPrefill.js) ─────
+    // ── 9. Registro de depuración ────────────────────────────────────────
+    // Silencioso por defecto. Para verlo en U-Cursos: localStorage.ucursedntDebug = '1' en la
+    // consola de la página y recargar.
+    let debugEnabled = false;
+    try { debugEnabled = window.localStorage.getItem('ucursedntDebug') === '1'; } catch (e) {}
+    window.UcursedntUtils.debug = function(...args) {
+        if (debugEnabled) console.debug("[U-Cursedn't]", ...args);
+    };
+
+    // ── 10. Alias global (lo usan forumDownload.js y tareaPrefill.js) ────
     // Avisos: toast en vez de alert() bloqueante
     window.showExtensionAlert = function(message) {
         window.UcursedntUtils.UI.toast({ title: String(message) });

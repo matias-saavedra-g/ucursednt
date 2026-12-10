@@ -306,7 +306,7 @@
         const dialog = document.createElement('dialog');
         dialog.className = 'ucd-ob';
         dialog.setAttribute('aria-labelledby', 'ucd-ob-title');
-        Utils.DOM.safeSetHTML(dialog, `
+        Utils.DOM.setTrustedHTML(dialog, `
             <div class="ucd-ob-head">
                 <img src="${browser.runtime.getURL('icons/icon48.png')}" alt="">
                 <div>
@@ -532,7 +532,7 @@
             </li>`;
         }).join('');
 
-        Utils.DOM.safeSetHTML(panel, `
+        Utils.DOM.setTrustedHTML(panel, `
             <div class="ucd-tour-head">
                 <strong data-action="collapse" title="${state.collapsed ? 'Mostrar' : 'Ocultar'} pasos">Recorrido</strong>
                 <div class="pill">${doneCount} de ${tasks.length}</div>

@@ -43,7 +43,7 @@
         Utils.UI.toast({
             eyebrow: '¡Logro desbloqueado!',
             title: achievement.name,
-            message: `<strong>${rarity.label}</strong> · ${Utils.DOM.escapeHTML(achievement.description)}`,
+            messageHTML: `<strong>${Utils.DOM.escapeHTML(rarity.label)}</strong> · ${Utils.DOM.escapeHTML(achievement.description)}`,
             iconHTML: medalHTML(achievement),
             accent: rarity.color,
             duration: 6000,

@@ -352,7 +352,7 @@
         const summary = document.createElement('div');
         summary.className = 'box ucd-gw-summary';
         summary.setAttribute('aria-live', 'polite');
-        UcursedntUtils.DOM.safeSetHTML(summary, `
+        UcursedntUtils.DOM.setTrustedHTML(summary, `
             <div class="ucd-gw-figures">
                 <div class="ucd-gw-figure ucd-gw-fig-final">
                     <span class="ucd-gw-label">Nota final ponderada</span>

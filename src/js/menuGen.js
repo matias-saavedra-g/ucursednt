@@ -13,11 +13,11 @@
     // Muestra un estado temporal en un botón (p. ej. "¡Guardado!") y lo restaura
     function flashButton(button, html, okClass, restoreClass) {
         const originalHTML = UcursedntUtils.DOM.getHTML(button);
-        UcursedntUtils.DOM.safeSetHTML(button, html);
+        UcursedntUtils.DOM.setTrustedHTML(button, html);
         if (okClass) button.classList.add(okClass);
         if (restoreClass) button.classList.remove(restoreClass);
         setTimeout(() => {
-            UcursedntUtils.DOM.safeSetHTML(button, originalHTML);
+            UcursedntUtils.DOM.setTrustedHTML(button, originalHTML);
             if (okClass) button.classList.remove(okClass);
             if (restoreClass) button.classList.add(restoreClass);
         }, 2000);
@@ -35,7 +35,7 @@
 
         const intro = document.createElement('section');
         intro.setAttribute('aria-label', 'Resumen');
-        UcursedntUtils.DOM.safeSetHTML(intro, `
+        UcursedntUtils.DOM.setTrustedHTML(intro, `
             <p class="lead">Activa o desactiva cada función de U-Cursedn't. Los cambios se guardan al instante y se aplican al recargar la página de U-Cursos.</p>
             <div class="ucd-toolbar">
                 <div class="pill ok" data-count="on"></div>
@@ -64,7 +64,7 @@
             if (!groupFeatures.length) return;
 
             const section = document.createElement('section');
-            UcursedntUtils.DOM.safeSetHTML(section, Pages.sectionHeading(group.icon, group.title));
+            UcursedntUtils.DOM.setTrustedHTML(section, Pages.sectionHeading(group.icon, group.title));
 
             const list = document.createElement('ul');
             list.className = 'ucd-feature-list';
@@ -77,7 +77,7 @@
                 const label = document.createElement('label');
                 label.className = `ucd-feature ${enabled ? '' : 'is-off'}`;
                 label.htmlFor = `feature-${feature.id}`;
-                UcursedntUtils.DOM.safeSetHTML(label, `
+                UcursedntUtils.DOM.setTrustedHTML(label, `
                     ${entryIcon(feature)}
                     <span class="ucd-feature-text">
                         <span class="ucd-feature-name">${escapeHTML(feature.name)}</span>
@@ -141,7 +141,7 @@
             .map(([id, provider]) => `<option value="${id}">${escapeHTML(provider.label)}</option>`).join('');
 
         const section = document.createElement('section');
-        UcursedntUtils.DOM.safeSetHTML(section, `
+        UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('send', 'Asistentes de IA')}
             <p class="ucd-section-intro">UCursitos y las funciones IA del foro abren tu pregunta en el asistente que elijas, con el texto ya escrito y usando tu propia sesión. No se necesita API key.</p>
             <div class="info">
@@ -208,7 +208,7 @@
         const currentVideoId = soundSettings.videoId && soundSettings.videoId !== legacyDefaultVideoId ? soundSettings.videoId : null;
 
         const section = document.createElement('section');
-        UcursedntUtils.DOM.safeSetHTML(section, `
+        UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('music', 'Sonido de entrega de tareas')}
             <p class="ucd-section-intro">Al entregar una tarea suena un sonido incluido en la extensión. Si prefieres, usa el audio de un video de YouTube.</p>
             <table class="form big">
@@ -261,7 +261,7 @@
     // ── Recorrido y novedades (los muestra onboarding.js) ───────────────────
     function createOnboardingSection() {
         const section = document.createElement('section');
-        UcursedntUtils.DOM.safeSetHTML(section, `
+        UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('map', 'Recorrido y novedades')}
             <p class="ucd-section-intro">Repite el recorrido guiado por las funciones principales o revisa qué cambió en esta versión.</p>
             <div class="ucd-actions">
@@ -281,7 +281,7 @@
     // ── Datos guardados ─────────────────────────────────────────────────────
     function createStorageSection() {
         const section = document.createElement('section');
-        UcursedntUtils.DOM.safeSetHTML(section, `
+        UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('database', 'Datos guardados')}
             <p class="ucd-section-intro">Tu configuración, logros y preferencias se guardan en el almacenamiento sincronizado del navegador (llegan a tus otros equipos con la misma cuenta). Los contadores y cachés se guardan solo en este navegador.</p>
             <div class="ucd-actions">
@@ -338,7 +338,7 @@
                 deleteBtn.className = 'boton wrong';
                 deleteBtn.title = `Borrar "${key}"`;
                 deleteBtn.setAttribute('aria-label', `Borrar "${key}"`);
-                UcursedntUtils.DOM.safeSetHTML(deleteBtn, icon('trash'));
+                UcursedntUtils.DOM.setTrustedHTML(deleteBtn, icon('trash'));
                 deleteBtn.addEventListener('click', async () => {
                     if (confirm(`¿Borrar "${key}" del almacenamiento de la extensión?`)) {
                         await AREAS[area].store.remove(key);
@@ -357,7 +357,7 @@
             if (willShow) await updateStorageTable();
             wrap.hidden = !willShow;
             showButton.setAttribute('aria-expanded', String(willShow));
-            UcursedntUtils.DOM.safeSetHTML(showButton, willShow
+            UcursedntUtils.DOM.setTrustedHTML(showButton, willShow
                 ? `${icon('eyeOff')} Ocultar datos guardados`
                 : `${icon('eye')} Mostrar datos guardados`);
         });

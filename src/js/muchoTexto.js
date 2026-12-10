@@ -101,7 +101,7 @@
             const btn = document.createElement('button');
             btn.className = 'show-more-button';
             btn.setAttribute('data-more', '0');
-            UcursedntUtils.DOM.safeSetHTML(btn, '<i class="fa-regular fa-expand-alt"></i> Es Mucho Texto');
+            UcursedntUtils.DOM.setTrustedHTML(btn, '<i class="fa-regular fa-expand-alt"></i> Es Mucho Texto');
 
             // 4. Attach event listener
             btn.addEventListener('click', async function () {
@@ -110,7 +110,7 @@
                 // Toggle de texto corto y largo
                 const moreText = this.getAttribute('data-more') === "0";
                 this.setAttribute('data-more', moreText ? "1" : "0");
-                UcursedntUtils.DOM.safeSetHTML(this, moreText ? '<i class="fa-regular fa-compress-alt"></i> Menos texto' : '<i class="fa-regular fa-expand-alt"></i> Es Mucho Texto');
+                UcursedntUtils.DOM.setTrustedHTML(this, moreText ? '<i class="fa-regular fa-compress-alt"></i> Menos texto' : '<i class="fa-regular fa-expand-alt"></i> Es Mucho Texto');
 
                 const textContent = this.previousElementSibling;
                 if (moreText) {

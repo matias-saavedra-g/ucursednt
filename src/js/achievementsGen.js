@@ -85,7 +85,7 @@
 
         const section = document.createElement('section');
         section.setAttribute('aria-label', 'Progreso');
-        UcursedntUtils.DOM.safeSetHTML(section, `
+        UcursedntUtils.DOM.setTrustedHTML(section, `
             <p class="lead">Desbloquea logros activando y usando las funciones de U-Cursedn't, y también haciendo lo de siempre en U-Cursos: foros, notas, tareas y más. Una vez desbloqueado, un logro se mantiene aunque después desactives la función.</p>
             <div class="ucd-progress">
                 <div class="ucd-progress-count">${unlockedCount}<small> / ${total}</small></div>
@@ -105,7 +105,7 @@
         const pillClass = unlockedCount === achievements.length ? 'pill ok' : 'pill';
 
         const section = document.createElement('section');
-        UcursedntUtils.DOM.safeSetHTML(section, `
+        UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading(iconName, title, `<div class="${pillClass}">${unlockedCount}/${achievements.length}</div>`)}
             <ul class="ucd-achievement-grid">
                 ${achievements.map(a => achievementCardHTML(a, unlocked[a.id])).join('')}

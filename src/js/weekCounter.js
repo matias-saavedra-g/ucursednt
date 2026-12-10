@@ -5,13 +5,9 @@
 (async function() {
     'use strict';
 
-    // ── DEBUG CONFIGURATION ──────────────────────────────────────────────────
-    const VERBOSE_DEBUG = false;
-
+    // ── Depuración (silenciosa salvo con localStorage.ucursedntDebug = '1') ──
     function debug(...args) {
-        if (VERBOSE_DEBUG) {
-            console.log('%c[WeekCounter Debug]', 'color: #bada55; font-weight: bold;', ...args);
-        }
+        UcursedntUtils.debug('[WeekCounter]', ...args);
     }
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -156,7 +152,7 @@
             const currentHTML = UcursedntUtils.DOM.getHTML(weekSpan);
             const cleanedHTML = currentHTML.replace(/<br\s*\/?>\s*Semana lectiva:[^<]*/gi, '');
             if (cleanedHTML !== currentHTML) {
-                UcursedntUtils.DOM.safeSetHTML(weekSpan, cleanedHTML);
+                UcursedntUtils.DOM.setTrustedHTML(weekSpan, cleanedHTML);
             }
 
             const br = document.createElement('br');

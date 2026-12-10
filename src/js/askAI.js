@@ -84,7 +84,7 @@
         const providerOptions = Object.entries(AI.PROVIDERS)
             .map(([id, p]) => `<option value="${id}">${p.label}</option>`).join('');
 
-        UcursedntUtils.DOM.safeSetHTML(root, `
+        UcursedntUtils.DOM.setTrustedHTML(root, `
             <div class="ucd-ask-panel" id="ucd-ask-panel" role="dialog" aria-label="Preguntar a la IA" hidden>
                 <div class="ucd-ask-head">
                     <strong>Preguntar a la IA</strong>

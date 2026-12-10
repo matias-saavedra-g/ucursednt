@@ -38,13 +38,7 @@
         return `<h2 class="ucd-section-title">${icon(iconName)}<span>${title}</span>${countHTML}</h2>`;
     }
 
-    function escapeHTML(value) {
-        return String(value)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
-    }
+    const escapeHTML = window.UcursedntUtils.DOM.escapeHTML;
 
     // ── 5. Estilos ──────────────────────────────────────────────────────────
     // Solo layout y detalles propios: colores de superficie, texto, botones, pills y

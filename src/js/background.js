@@ -5,8 +5,6 @@ if (typeof browser === 'undefined' && typeof importScripts === 'function') {
     importScripts('browser-polyfill.min.js');
 }
 
-console.log('U-Cursedn\'t background loaded');
-
 // Datos del antiguo chat IA con API de Gemini (retirado en 26.10.1).
 // Se borran al actualizar para no dejar la API key ni el historial guardados.
 const DEPRECATED_SYNC_KEYS = ['aiChatSettings', 'aiChatHistory'];

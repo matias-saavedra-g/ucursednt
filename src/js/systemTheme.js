@@ -134,7 +134,7 @@
         const label = document.createElement('label');
         label.className = 'ucursednt-theme-picker';
         label.htmlFor = 'ucursednt-theme-select';
-        UcursedntUtils.DOM.safeSetHTML(label, '<i class="fa-regular fa-paint-roller"></i> Tema');
+        UcursedntUtils.DOM.setTrustedHTML(label, '<i class="fa-regular fa-paint-roller"></i> Tema');
 
         const select = document.createElement('select');
         select.id = 'ucursednt-theme-select';
