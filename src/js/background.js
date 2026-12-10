@@ -49,8 +49,9 @@ async function migrateSyncToLocal() {
 }
 
 // Claves que ya nada lee (en sync o local, según la versión que las escribió):
-// pendingSubmissionSound pasó a sessionStorage, pendingNotificationsCount se calcula en cada página.
-const DEPRECATED_KEYS = ['pendingSubmissionSound', 'pendingNotificationsCount'];
+// pendingSubmissionSound pasó a sessionStorage, pendingNotificationsCount se calcula en cada página
+// y las cuatro últimas las escribía userDataCapture.js (eliminado en 26.12.1).
+const DEPRECATED_KEYS = ['pendingSubmissionSound', 'pendingNotificationsCount', 'campus', 'lastCourseInfo', 'currentAcademicInfo', 'userDataCaptured'];
 
 async function removeDeprecatedKeys() {
     try {

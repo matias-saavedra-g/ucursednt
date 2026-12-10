@@ -28,7 +28,6 @@
         "js/browser-polyfill.min.js",
         "js/utilities.js",
         "js/catalog.js",
-        "js/userDataCapture.js",
         "js/otrasRealizaciones.js"
       ]
     },

@@ -243,7 +243,9 @@
 
         let cacheKey = '';
         if (path.includes('/usuario/')) {
-            const userId = await UcursedntUtils.Storage.get('userId') || 'unknown';
+            // Mismo formato de clave que antes (userId venía de userDataCapture.js, ya eliminado)
+            const userId = UcursedntUtils.Ucursos.parseUrl().userHash || UcursedntUtils.Ucursos.userHash()
+                || await UcursedntUtils.Storage.get('userId') || 'unknown';
             cacheKey = `weekCache_user_${userId}_${period.year}_${period.semester}`;
         } else {
             const match = path.match(/^\/([^\/]+)\/(\d{4})\/([12])\/([^\/]+)\/([^\/]+)/);
