@@ -38,79 +38,20 @@
         return maxOffset + 1; // offset is 0-based, pages are 1-based
     }
 
-    // ── Text helpers ──────────────────────────────────────────────────────────
-
-    function cleanText(raw) {
-        return (raw || '')
-            .replace(/\u00a0/g, ' ')
-            .replace(/[ \t]+/g, ' ')
-            .replace(/\n{3,}/g, '\n\n')
-            .trim();
-    }
-
     // ── HTML parser ───────────────────────────────────────────────────────────
 
     /**
-     * Parse all threads from a (fetched or live) document.
+     * Parse all threads from a (fetched or live) document with the shared forum parser.
      * Returns an array of thread objects:
      *   { threadId, title, theme, posts: [{ id, type, author, time, content }] }
      */
     function parseDocument(doc) {
-        const threads = [];
-        doc.querySelectorAll('div[id^="raiz_"]').forEach(thread => {
-            threads.push(parseThread(thread));
-        });
-        return threads;
-    }
-
-    function parseThread(thread) {
-        const threadId = thread.id.replace('raiz_', '');
-        const titleEl  = thread.querySelector('h1 a[id="mensaje-titulo"]');
-        const themeEl  = thread.querySelector('.pill.rainbow a');
-        const title    = titleEl ? titleEl.textContent.trim() : '';
-        const theme    = themeEl ? themeEl.textContent.trim() : '';
-
-        // Root-post author & time are in the thread header (.sticky.objetoflex),
-        // NOT inside the .msg.raiz element itself.
-        const hAuthor  = thread.querySelector('.sticky.objetoflex h2 a.usuario');
-        const hTimeEx  = thread.querySelector('.sticky.objetoflex h2 .only-excel');
-        const hTimeRel = thread.querySelector('.sticky.objetoflex h2 .tiempo_rel');
-        const rootAuthor = hAuthor  ? hAuthor.textContent.trim() : '';
-        const rootTime   = hTimeEx  ? hTimeEx.textContent.trim()
-                         : hTimeRel ? hTimeRel.textContent.trim() : '';
-
-        const posts = [];
-
-        // Root post
-        const rootMsg = thread.querySelector('.msg.raiz');
-        if (rootMsg) {
-            const contentEl = rootMsg.querySelector('.texto .ta');
-            posts.push({
-                id:      rootMsg.id.replace('mensaje_', ''),
-                type:    'original',
-                author:  rootAuthor,
-                time:    rootTime,
-                content: contentEl ? cleanText(contentEl.textContent) : '',
-            });
-        }
-
-        // Reply posts
-        thread.querySelectorAll('.msg.hijo').forEach(reply => {
-            const aEl  = reply.querySelector('.autor a.usuario');
-            const tEx  = reply.querySelector('.autor .only-excel');
-            const tRel = reply.querySelector('.autor .tiempo_rel');
-            const cEl  = reply.querySelector('.texto .ta');
-            posts.push({
-                id:      reply.id.replace('mensaje_', ''),
-                type:    'respuesta',
-                author:  aEl  ? aEl.textContent.trim() : '',
-                time:    tEx  ? tEx.textContent.trim()
-                       : tRel ? tRel.textContent.trim() : '',
-                content: cEl  ? cleanText(cEl.textContent) : '',
-            });
-        });
-
-        return { threadId, title, theme, posts };
+        return UcursedntUtils.Ucursos.Forum.parseDocument(doc).map(thread => ({
+            threadId: thread.threadId,
+            title: thread.title,
+            theme: thread.theme,
+            posts: thread.posts.map(({ id, type, author, time, content }) => ({ id, type, author, time, content }))
+        }));
     }
 
     // ── Fetch a single paginated forum page ───────────────────────────────────
@@ -139,11 +80,6 @@
         }).join('\n\n\n');
     }
 
-    function csvEscape(val) {
-        const s = String(val == null ? '' : val).replace(/"/g, '""');
-        return /[,"\n\r]/.test(s) ? `"${s}"` : s;
-    }
-
     function toCSV(threads) {
         const rows = [['thread_id', 'title', 'theme', 'post_id', 'type', 'author', 'date', 'content']];
         threads.forEach(t => {
@@ -151,21 +87,7 @@
                 rows.push([t.threadId, t.title, t.theme, p.id, p.type, p.author, p.time, p.content]);
             });
         });
-        return rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
-    }
-
-    // ── File download ─────────────────────────────────────────────────────────
-
-    function downloadBlob(content, filename, mime) {
-        const bom  = mime.startsWith('text') ? '\uFEFF' : '';
-        const blob = new Blob([bom + content], { type: `${mime};charset=utf-8` });
-        const url  = URL.createObjectURL(blob);
-        const a    = document.createElement('a');
-        a.href     = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+        return UcursedntUtils.Export.toDelimited(rows, ',');
     }
 
     // ── Styles ────────────────────────────────────────────────────────────────
@@ -473,7 +395,7 @@
                 .slice(0, 40) || 'foro';
             const filename   = `${safeTitle}_p${fromVal}-${toVal}.${ext}`;
 
-            downloadBlob(fn(allThreads), filename, mime);
+            UcursedntUtils.Export.download(fn(allThreads), filename, mime);
 
             const threadCount = allThreads.length;
             const postCount   = allThreads.reduce((s, t) => s + t.posts.length, 0);

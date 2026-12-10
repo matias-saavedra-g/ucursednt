@@ -339,6 +339,73 @@
                 ) || null;
             },
 
+            // Lectura de foros (la comparten forumInteraction.js y forumDownload.js). Funciona en la
+            // página viva y en documentos descargados con DOMParser. Los posts raíz contienen a sus
+            // respuestas anidadas, así que todo se busca desde el .container propio de cada post.
+            // muchoTexto.js mete el contenido de los posts largos en div.mucho-texto-content.
+            Forum: {
+                THREAD: 'div[id^="raiz_"]',
+                POST: '.msg',
+
+                // Texto con saltos de línea; funciona aunque el post esté colapsado (display: none)
+                readContent: function(contentElement) {
+                    if (!contentElement) return '';
+                    const clone = contentElement.cloneNode(true);
+                    clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+                    clone.querySelectorAll('p, li, tr, h1, h2, h3').forEach(block => block.append('\n'));
+                    clone.querySelectorAll('td').forEach(cell => cell.append('\t'));
+                    return clone.textContent.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+                },
+
+                // .tiempo_rel trae varias versiones de la fecha; la de "excel" es la completa
+                readTime: function(timeElement) {
+                    if (!timeElement) return '';
+                    const full = timeElement.querySelector('.only-excel');
+                    return (full || timeElement).textContent.trim();
+                },
+
+                contentElement: function(post) {
+                    return post.querySelector(':scope > .container > .texto > .ta, :scope > .container > .texto > .mucho-texto-content > .ta');
+                },
+
+                // { id, isRoot, type: 'original'|'respuesta', title, author, time, content } ('' si falta)
+                parsePost: function(post, thread) {
+                    const Forum = window.UcursedntUtils.Ucursos.Forum;
+                    const isRoot = post.classList.contains('raiz');
+                    const header = isRoot && thread ? thread.querySelector(':scope > .sticky h2') : null;
+                    const author = post.querySelector(':scope > .container > .autor .usuario') || (header && header.querySelector('a.usuario'));
+                    const time = post.querySelector(':scope > .container > .autor .tiempo_rel') || (header && header.querySelector('.tiempo_rel'));
+                    const title = isRoot && thread ? thread.querySelector('#mensaje-titulo') : null;
+                    return {
+                        id: (post.id || '').replace('mensaje_', ''),
+                        isRoot,
+                        type: isRoot ? 'original' : 'respuesta',
+                        title: title ? title.textContent.trim() : '',
+                        author: author ? author.textContent.trim() : '',
+                        time: Forum.readTime(time),
+                        content: Forum.readContent(Forum.contentElement(post))
+                    };
+                },
+
+                // { threadId, title, theme, posts: [parsePost…] }
+                parseThread: function(thread) {
+                    const Forum = window.UcursedntUtils.Ucursos.Forum;
+                    const title = thread.querySelector('#mensaje-titulo');
+                    const theme = thread.querySelector('.pill.rainbow a');
+                    return {
+                        threadId: thread.id.replace('raiz_', ''),
+                        title: title ? title.textContent.trim() : '',
+                        theme: theme ? theme.textContent.trim() : '',
+                        posts: Array.from(thread.querySelectorAll(Forum.POST)).map(post => Forum.parsePost(post, thread))
+                    };
+                },
+
+                parseDocument: function(doc) {
+                    const Forum = window.UcursedntUtils.Ucursos.Forum;
+                    return Array.from(doc.querySelectorAll(Forum.THREAD)).map(Forum.parseThread);
+                }
+            },
+
             getTasksUrl: function(campus, year, semester, courseId, courseSubId) {
                 return `https://www.u-cursos.cl/${campus}/${year}/${semester}/${courseId}/${courseSubId}/tareas/`;
             },
@@ -546,8 +613,9 @@
             },
 
             download: function(content, filename, mime = 'text/csv') {
-                // BOM para que Excel detecte UTF-8 (tildes y ñ)
-                const blob = new Blob(['﻿' + content], { type: `${mime};charset=utf-8` });
+                // BOM para que Excel detecte UTF-8 (tildes y ñ); solo en formatos de texto (no en JSON)
+                const bom = mime.startsWith('text/') ? '﻿' : '';
+                const blob = new Blob([bom + content], { type: `${mime};charset=utf-8` });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.href = url;

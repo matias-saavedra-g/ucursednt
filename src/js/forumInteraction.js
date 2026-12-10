@@ -11,17 +11,11 @@
     }
     window.forumInteractionLoaded = true;
 
-    // Selectores acotados a cada post: los posts raíz contienen a sus respuestas anidadas,
-    // así que todo se busca desde el .container propio del post.
+    // La lectura de hilos y posts vive en UcursedntUtils.Ucursos.Forum (la comparte forumDownload.js)
+    const Forum = UcursedntUtils.Ucursos.Forum;
     const SELECTORS = {
-        thread: 'div[id^="raiz_"]',
-        post: '.msg',
-        threadTitle: '#mensaje-titulo',
-        threadAuthor: ':scope > .sticky h2 a.usuario',
-        threadTime: ':scope > .sticky h2 .tiempo_rel',
-        author: ':scope > .container > .autor .usuario',
-        time: ':scope > .container > .autor .tiempo_rel',
-        content: ':scope > .container > .texto > .ta',
+        thread: Forum.THREAD,
+        post: Forum.POST,
         postOptions: ':scope > .container > .texto > ul.opciones'
     };
 
@@ -30,38 +24,15 @@
         return UcursedntUtils.Settings.isEnabled('forumInteraction');
     }
 
-    // .tiempo_rel trae varias versiones de la fecha; la de "excel" es la completa
-    function readTime(timeElement) {
-        if (!timeElement) return 'Fecha desconocida';
-        const full = timeElement.querySelector('.only-excel');
-        return (full || timeElement).textContent.trim();
-    }
-
-    // Texto del post con saltos de línea; funciona aunque el post esté colapsado (display: none)
-    function readContent(contentElement) {
-        const clone = contentElement.cloneNode(true);
-        clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
-        clone.querySelectorAll('p, li, tr, h1, h2, h3').forEach(block => block.append('\n'));
-        clone.querySelectorAll('td').forEach(cell => cell.append('\t'));
-        return clone.textContent.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-    }
-
-    // Extract post data from a post element
+    // Datos del post para copiar o enviar (con textos por defecto si falta algo)
     function extractPostData(postElement, threadElement) {
-        const isRoot = postElement.classList.contains('raiz');
-        const authorElement = postElement.querySelector(SELECTORS.author)
-            || (isRoot && threadElement ? threadElement.querySelector(SELECTORS.threadAuthor) : null);
-        const timeElement = postElement.querySelector(SELECTORS.time)
-            || (isRoot && threadElement ? threadElement.querySelector(SELECTORS.threadTime) : null);
-        const contentElement = postElement.querySelector(SELECTORS.content);
-        const titleElement = isRoot && threadElement ? threadElement.querySelector(SELECTORS.threadTitle) : null;
-
+        const post = Forum.parsePost(postElement, threadElement);
         return {
-            title: titleElement ? titleElement.textContent.trim() : '',
-            author: authorElement ? authorElement.textContent.trim() : 'Autor desconocido',
-            time: readTime(timeElement),
-            content: contentElement ? readContent(contentElement) : 'Contenido no disponible',
-            isRoot
+            title: post.title,
+            author: post.author || 'Autor desconocido',
+            time: post.time || 'Fecha desconocida',
+            content: post.content || 'Contenido no disponible',
+            isRoot: post.isRoot
         };
     }
 
