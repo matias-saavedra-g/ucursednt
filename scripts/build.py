@@ -16,6 +16,14 @@ LOG_DIR = os.path.join(SCRIPT_DIR, 'logs')
 
 BUILD_LOG = None
 
+# Manifest: una base común y un archivo pequeño por navegador que se fusiona encima
+MANIFEST_BASE = 'manifest.base.json'
+MANIFEST_OVERRIDES = {
+    'chrome': 'manifest.chrome.json',
+    'firefox': 'manifest.firefox.json',
+}
+MANIFEST_SOURCES = [MANIFEST_BASE] + list(MANIFEST_OVERRIDES.values())
+
 
 class BuildLogger:
     def __init__(self, log_path):
@@ -87,15 +95,37 @@ def log_issue(level, filepath, line_number, message, extra_details=None):
         BUILD_LOG.detail('')
 
 def get_version():
-    """Extracts the version number from the Chrome manifest."""
-    manifest_path = os.path.join(SRC_DIR, 'manifest_chrome.json')
+    """Extracts the version number from the shared manifest base (the only place it lives)."""
+    manifest_path = os.path.join(SRC_DIR, MANIFEST_BASE)
     try:
         with open(manifest_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
             return data.get('version', '0.0.0')
     except FileNotFoundError:
-        print("❌ Error: manifest_chrome.json not found in src/")
+        print(f"❌ Error: {MANIFEST_BASE} not found in src/")
         exit(1)
+
+
+def deep_merge(base, override):
+    """Merges override into base: objects merge key by key, everything else (lists included) is replaced."""
+    result = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = deep_merge(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
+def build_manifest(browser_name):
+    """Returns the final manifest for a browser: manifest.base.json + manifest.<browser>.json."""
+    with open(os.path.join(SRC_DIR, MANIFEST_BASE), 'r', encoding='utf-8') as f:
+        base = json.load(f)
+    with open(os.path.join(SRC_DIR, MANIFEST_OVERRIDES[browser_name]), 'r', encoding='utf-8') as f:
+        override = json.load(f)
+    if 'content_scripts' in override or 'version' in override:
+        raise ValueError(f'{MANIFEST_OVERRIDES[browser_name]} must not define content_scripts or version (they live in {MANIFEST_BASE})')
+    return deep_merge(base, override)
 
 def run_linter():
     """Performs basic static analysis on the source files before building."""
@@ -219,8 +249,8 @@ def remove_tree(path):
 
     shutil.rmtree(path, onerror=handle_remove_error)
 
-def build_browser_dist(browser_name, manifest_file):
-    """Copies source files and applies the correct manifest for the browser."""
+def build_browser_dist(browser_name):
+    """Copies source files and writes the merged manifest for the browser."""
     print(f"🔨 Building {browser_name} extension...")
     if BUILD_LOG:
         BUILD_LOG.write(f"🔨 Building {browser_name} extension...")
@@ -230,15 +260,17 @@ def build_browser_dist(browser_name, manifest_file):
     ignore_rules = shutil.ignore_patterns('*.old', '__pycache__', '*.pyc')
     shutil.copytree(SRC_DIR, target_dir, ignore=ignore_rules)
     
-    # 2. Delete the specific manifest templates from the final build
-    os.remove(os.path.join(target_dir, 'manifest_chrome.json'))
-    os.remove(os.path.join(target_dir, 'manifest_firefox.json'))
+    # 2. Delete the manifest sources from the final build
+    for name in MANIFEST_SOURCES:
+        os.remove(os.path.join(target_dir, name))
     
-    # 3. Inject the correct manifest as 'manifest.json'
-    correct_manifest = os.path.join(SRC_DIR, manifest_file)
-    shutil.copy2(correct_manifest, os.path.join(target_dir, 'manifest.json'))
+    # 3. Write the merged manifest as 'manifest.json'
+    manifest = build_manifest(browser_name)
+    with open(os.path.join(target_dir, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+        f.write('\n')
     if BUILD_LOG:
-        BUILD_LOG.write(f"  Manifest selected: {relpath_from_base(correct_manifest)}")
+        BUILD_LOG.write(f"  Manifest: {MANIFEST_BASE} + {MANIFEST_OVERRIDES[browser_name]}")
     
     return target_dir
 
@@ -284,8 +316,8 @@ def main():
         print()
         
         # Build unpacked directories
-        chrome_dir = build_browser_dist('chrome', 'manifest_chrome.json')
-        firefox_dir = build_browser_dist('firefox', 'manifest_firefox.json')
+        chrome_dir = build_browser_dist('chrome')
+        firefox_dir = build_browser_dist('firefox')
         
         print()
         if BUILD_LOG:

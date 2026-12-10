@@ -1,8 +1,8 @@
 name: Build & Release
 
 # Builds the Chrome and Firefox packages with scripts/build.py and uploads
-# them to a GitHub Release tagged v<version> (taken from the manifests).
-# Runs automatically when a manifest version changes on main, or manually.
+# them to a GitHub Release tagged v<version> (taken from src/manifest.base.json, the only
+# place the version lives). Runs automatically when the manifest changes on main, or manually.
 # When it creates a new release it also calls publish.yml to submit that version
 # to the Chrome Web Store and addons.mozilla.org.
 
@@ -10,8 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/manifest_chrome.json"
-      - "src/manifest_firefox.json"
+      - "src/manifest.base.json"
   workflow_dispatch:
     inputs:
       overwrite:
@@ -41,17 +40,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Read and validate version
+      - name: Read version
         id: version
         run: |
-          CHROME=$(python -c "import json; print(json.load(open('src/manifest_chrome.json', encoding='utf-8'))['version'])")
-          FIREFOX=$(python -c "import json; print(json.load(open('src/manifest_firefox.json', encoding='utf-8'))['version'])")
-          if [ "$CHROME" != "$FIREFOX" ]; then
-            echo "::error::Manifest versions differ (chrome=$CHROME, firefox=$FIREFOX)"
-            exit 1
-          fi
-          echo "version=$CHROME" >> "$GITHUB_OUTPUT"
-          echo "tag=v$CHROME" >> "$GITHUB_OUTPUT"
+          VERSION=$(python -c "import json; print(json.load(open('src/manifest.base.json', encoding='utf-8'))['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check for existing release
         id: existing

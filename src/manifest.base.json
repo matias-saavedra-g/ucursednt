@@ -20,9 +20,6 @@
     "https://gemini.google.com/*",
     "https://www.perplexity.ai/*"
   ],
-  "background": {
-    "service_worker": "js/background.js"
-  },
   "content_scripts": [
     {
       "matches": [

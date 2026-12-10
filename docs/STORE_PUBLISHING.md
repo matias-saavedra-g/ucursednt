@@ -4,10 +4,10 @@
 revisión en ambas tiendas. Se ejecuta:
 
 - **Automáticamente** cuando `release.yml` crea un release nuevo (es decir, al subir a `main` un cambio
-  de versión en `src/manifest_chrome.json` y `src/manifest_firefox.json`).
+  de versión en `src/manifest.base.json`).
 - **A mano** desde *Actions → Publish to stores → Run workflow*, eligiendo `both`, `chrome` o `firefox`.
 
-Las tiendas rechazan una versión que ya tienen: sube la versión en ambos manifests antes de publicar.
+Las tiendas rechazan una versión que ya tienen: sube la versión en `src/manifest.base.json` antes de publicar.
 Si faltan los secretos de una tienda, ese job se salta con un aviso (no falla).
 
 ## Secretos

@@ -6,7 +6,7 @@ name: Publish to stores
 # Runs automatically from release.yml after it creates a new release (a release created
 # with GITHUB_TOKEN can't trigger other workflows, so release.yml calls this one directly),
 # or manually from the Actions tab. Both stores reject a version they already have, so bump
-# the version in src/manifest_*.json before publishing again.
+# the version in src/manifest.base.json before publishing again.
 #
 # Secrets (a store whose secrets are missing is skipped with a notice, not a failure):
 #   Chrome  CHROME_EXTENSION_ID, CWS_PUBLISHER_ID and one of:
@@ -47,7 +47,7 @@ jobs:
       - name: Read version
         id: version
         run: |
-          echo "version=$(python -c "import json; print(json.load(open('src/manifest_chrome.json', encoding='utf-8'))['version'])")" >> "$GITHUB_OUTPUT"
+          echo "version=$(python -c "import json; print(json.load(open('src/manifest.base.json', encoding='utf-8'))['version'])")" >> "$GITHUB_OUTPUT"
 
       - name: Build extension
         env:
