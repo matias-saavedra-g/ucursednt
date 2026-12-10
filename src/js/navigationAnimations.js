@@ -1,120 +1,54 @@
+// navigationAnimations.js - Efecto de magnificación ("dock" de macOS) al pasar el cursor por la
+// barra de módulos (ul.modulos) y por las listas del menú lateral (#modulos).
+// Logro "Animaciones de Navegación": la primera vez que se pasa el cursor por la barra de módulos.
+
 (async function() {
-    // Logro "Animaciones de Navegación": se marca la primera vez que se pasa el cursor por el menú
+    'use strict';
+
+    if (window.navigationAnimationsLoaded) return;
+    window.navigationAnimationsLoaded = true;
+
+    if (!await UcursedntUtils.Settings.isEnabled('navigationAnimations')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const UI = UcursedntUtils.UI;
+    const NAV_SELECTOR = '#navigation-wrapper > ul.modulos';
+
+    UI.injectStyles('ucd-navigation-animations-styles', `
+        #navigation-wrapper > ul.modulos > li.servicio,
+        #modulos > div > ul > li {
+            transition: transform .18s cubic-bezier(.34, 1.56, .64, 1);
+            transform-origin: bottom center;
+        }
+        #navigation-wrapper > ul.modulos > li.servicio > a:focus-visible {
+            outline: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+            outline-offset: 2px;
+        }
+    `);
+
     function markDiscovered() {
-        UcursedntUtils.Flags.setOnce("navigationAnimationsDiscovered");
+        UcursedntUtils.Flags.setOnce('navigationAnimationsDiscovered');
     }
 
-    // Function to add macOS dock-like animations to the navigation menu
-    function addNavigationAnimations() {
-        const style = document.createElement('style');
-        style.textContent = `
-            #navigation-wrapper > ul.modulos > li.servicio {
-                transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-                transform-origin: bottom center;
-            }
+    function applyToModuleBar() {
+        const nav = document.querySelector(NAV_SELECTOR);
+        if (!nav || nav.dataset.animationsApplied) return;
+        nav.dataset.animationsApplied = 'true';
+        UI.dockEffect(nav, Array.from(nav.querySelectorAll(':scope > li.servicio')), { onEnter: markDiscovered });
+    }
 
-            #navigation-wrapper > ul.modulos > li.servicio > a:focus {
-                outline: 2px solid rgba(74, 144, 226, 0.6);
-                outline-offset: 2px;
-            }
-
-            #navigation-wrapper > ul.modulos > li.servicio.pulse {
-                animation: pulseGlow 2s ease-in-out infinite;
-            }
-
-            @keyframes pulseGlow {
-                0%, 100% { box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.4); }
-                50%       { box-shadow: 0 0 0 8px rgba(74, 144, 226, 0); }
-            }
-        `;
-        document.head.appendChild(style);
-
-        const nav = document.querySelector("#navigation-wrapper > ul.modulos");
-        if (!nav) return;
-
-        const items = Array.from(nav.querySelectorAll(":scope > li.servicio"));
-
-        // Scale values: [hovered, distance-1, distance-2]
-        const SCALES = [1.1, 1.05, 1.01];
-
-        function applyDock(hoveredIndex) {
-            items.forEach((item, i) => {
-                const dist = Math.abs(i - hoveredIndex);
-                const scale = dist < SCALES.length ? SCALES[dist] : 1;
-                item.style.transform = scale !== 1 ? `scale(${scale})` : '';
-            });
-        }
-
-        function resetDock() {
-            items.forEach(item => { item.style.transform = ''; });
-        }
-
-        items.forEach((item, index) => {
-            item.addEventListener('mouseenter', () => {
-                applyDock(index);
-                markDiscovered();
-            });
+    function applyToSidebar() {
+        document.querySelectorAll('#modulos > div > ul').forEach(list => {
+            if (list.dataset.animationsApplied) return;
+            list.dataset.animationsApplied = 'true';
+            UI.dockEffect(list, Array.from(list.children));
         });
-
-        nav.addEventListener('mouseleave', resetDock);
-
-        console.log('Navigation animations applied successfully');
     }
 
-    // Function to observe for dynamic content changes
-    function observeNavigationChanges() {
-        const targetNode = document.querySelector("#navigation-wrapper");
-        if (!targetNode) return;
-        
-        const config = { childList: true, subtree: true };
-        
-        const callback = function(mutationsList) {
-            for (let mutation of mutationsList) {
-                if (mutation.type === 'childList') {
-                    // Re-apply animations if navigation content changes
-                    const navigationUl = document.querySelector("#navigation-wrapper > ul.modulos");
-                    if (navigationUl && !navigationUl.dataset.animationsApplied) {
-                        navigationUl.dataset.animationsApplied = 'true';
-                        addNavigationAnimations();
-                    }
-                }
-            }
-        };
-        
-        const observer = new MutationObserver(callback);
-        observer.observe(targetNode, config);
-    }
+    applyToModuleBar();
+    applyToSidebar();
 
-    // Main execution with error handling
-    try {
-        // Check if navigationAnimations feature is enabled
-        if (!await UcursedntUtils.Settings.isEnabled('navigationAnimations')) return;
-
-        // Wait for the navigation to be available
-        const checkNavigation = () => {
-            const navigationUl = document.querySelector("#navigation-wrapper > ul.modulos");
-            if (navigationUl) {
-                if (!navigationUl.dataset.animationsApplied) {
-                    navigationUl.dataset.animationsApplied = 'true';
-                    addNavigationAnimations();
-                    observeNavigationChanges();
-                }
-            } else {
-                // Retry after a short delay if navigation not found
-                setTimeout(checkNavigation, 100);
-            }
-        };
-
-        // Start checking for navigation
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', checkNavigation);
-        } else {
-            checkNavigation();
-        }
-
-    } catch (error) {
-        console.log('Error in navigationAnimations script:', error);
-        // Don't throw the error to avoid breaking other scripts
-    }
-
+    // Si U-Cursos vuelve a dibujar la barra de módulos, aplicar el efecto otra vez
+    const wrapper = document.querySelector('#navigation-wrapper');
+    if (wrapper) new MutationObserver(applyToModuleBar).observe(wrapper, { childList: true, subtree: true });
 })();

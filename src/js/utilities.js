@@ -668,6 +668,39 @@
                 return badge;
             },
 
+            // U-Cursos da a todo <button> el aspecto de .boton (azul). Para botones de solo ícono
+            // (colapsar, renombrar, copiar) esta clase lo quita y hereda el color del texto.
+            ensureIconButtonStyles: function() {
+                window.UcursedntUtils.UI.injectStyles('ucd-icon-btn-styles', `
+                    button.ucd-icon-btn, button.ucd-icon-btn:hover, button.ucd-icon-btn:focus {
+                        background: none; border: 0; box-shadow: none; margin: 0; padding: 4px;
+                        color: inherit; font: inherit; line-height: 1; cursor: pointer; border-radius: 3px;
+                        display: inline-flex; align-items: center; gap: .3em; vertical-align: middle;
+                    }
+                    button.ucd-icon-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+                    button.ucd-icon-btn:focus-visible { outline: 2px solid color-mix(in srgb, currentColor 55%, transparent); outline-offset: 1px; }
+                `);
+            },
+
+            // Efecto "dock" de macOS: al pasar el cursor por un ítem, él y sus vecinos se agrandan un poco.
+            // Lo usa navigationAnimations.js en la barra de módulos y en el menú lateral.
+            DOCK_SCALES: [1.1, 1.05, 1.01],
+
+            dockEffect: function(container, items, { onEnter } = {}) {
+                const scales = window.UcursedntUtils.UI.DOCK_SCALES;
+                if (!container || !items.length) return;
+                items.forEach((item, index) => {
+                    item.addEventListener('mouseenter', () => {
+                        items.forEach((other, i) => {
+                            const scale = scales[Math.abs(i - index)] || 1;
+                            other.style.transform = scale !== 1 ? `scale(${scale})` : '';
+                        });
+                        if (onEnter) onEnter(item, index);
+                    });
+                });
+                container.addEventListener('mouseleave', () => items.forEach(item => { item.style.transform = ''; }));
+            },
+
             // Botón en la barra de módulos de U-Cursos (ul.modulos), con el mismo marcado que los
             // nativos: <li class="servicio"><a href><img><span>. Es un enlace real (se puede abrir en
             // otra pestaña). Si se indica flag, el logro por interacción se guarda antes de navegar.

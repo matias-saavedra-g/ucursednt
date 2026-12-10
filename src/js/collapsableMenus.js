@@ -1,219 +1,110 @@
+// collapsableMenus.js - Secciones colapsables en el menú lateral de U-Cursos (#modulos).
+// Agrega un botón −/+ al encabezado de cada sección (Favoritos, Cursos, Comunidades,
+// Instituciones) y recuerda cuáles están colapsadas.
+//
+// Estado: collapsableState (storage.sync) = { <id de la sección>: 'collapsed' | 'expanded' }.
+// Hasta 26.11.1 la clave era el texto del encabezado ("Primavera 2026", que cambia cada semestre
+// y con las insignias); esas claves se traducen al id la primera vez. Solo se escribe al
+// colapsar o expandir. La animación usa height: auto (interpolate-size), sin medir alturas.
+
 (async function() {
-    // Make every section collapsable and adds a button next to each section to collapse it using fa-compress
-    // and fa-expand icons with sleek animations
-    // Each section is identified by document.querySelector("#modulos")
-    // Where each div inside "#modulos" has an h1 which is the title of the section. We want to collapse everything except the title
-    function makeCollapsable() {
-        // Add CSS for smooth animations
-        const style = document.createElement('style');
-        style.textContent = `
-            .collapsable-content {
-                overflow: hidden;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                transform-origin: top;
-            }
-            
-            .collapsable-content.collapsed {
-                max-height: 0 !important;
-                opacity: 0;
-                transform: scaleY(0);
-                margin-top: 0 !important;
-                margin-bottom: 0 !important;
-                padding-top: 0 !important;
-                padding-bottom: 0 !important;
-            }
-            
-            .collapsable-content.expanded {
-                opacity: 1;
-                transform: scaleY(1);
-            }
-            
-            .collapsable-button {
-                transition: all 0.2s ease-in-out;
-                transform: scale(1);
-            }
-            
-            .collapsable-button:hover {
-                transform: scale(1.1);
-                background-color: color-mix(in srgb, currentColor 12%, transparent) !important;
-                border-radius: 3px;
-            }
-            
-            .collapsable-button:active {
-                transform: scale(0.95);
-            }
-            
-            .collapsable-button i {
-                transition: all 0.2s ease-in-out;
-            }
+    'use strict';
 
-            .collapsable-content > * {
-                transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-                transform-origin: bottom center;
-            }
-        `;
-        document.head.appendChild(style);
+    if (window.collapsableMenusLoaded) return;
+    window.collapsableMenusLoaded = true;
 
-        const modulos = document.querySelector("#modulos");
-        modulos.querySelectorAll("div > h1").forEach(section => {
-            const content = section.nextElementSibling;
-            
-            // Set up content for animation
-            content.classList.add("collapsable-content", "expanded");
-            
-            // Store original height for animation
-            const originalHeight = content.scrollHeight;
-            content.style.maxHeight = originalHeight + "px";
-            
-            // The click to collapse only should work when clicking the fa-regular fa-minus button
-            const button = document.createElement("button");
-            UcursedntUtils.DOM.safeSetHTML(button, '<i class="fa-regular fa-minus"></i>');
-            button.classList.add("collapsable-button");
-            // Makes background of button #222 in rgba with opacity 0.2
-            button.style.backgroundColor = "rgba(34, 34, 34, 0)";
-            // Padding to 4 px
-            button.style.padding = "4px";
-            // No border
-            button.style.border = "none";
-            // Inherits the color of the text
-            button.style.color = "inherit";
-            // Add cursor pointer
-            button.style.cursor = "pointer";
-            
-            // Apply dock magnification to content items
-            applyDockEffect(content);
+    const modulos = document.querySelector('#modulos');
+    if (!modulos) return;
+    if (!await UcursedntUtils.Settings.isEnabled('collapsableMenus')) return;
 
-            section.appendChild(button);
-            button.addEventListener("click", async () => {
-                // Logro por interacción: primer clic en un botón de colapsar
-                UcursedntUtils.Flags.setOnce("collapsableMenusFirstClick");
-                
-                // Smooth animation toggle
-                if (content.classList.contains("collapsed")) {
-                    // Expand animation
-                    content.classList.remove("collapsed");
-                    content.classList.add("expanded");
-                    
-                    // Update max height for smooth expansion
-                    content.style.maxHeight = content.scrollHeight + "px";
-                    
-                    // Change icon with animation
-                    const icon = button.querySelector("i");
-                    icon.style.transform = "rotate(180deg)";
-                    setTimeout(() => {
-                        UcursedntUtils.DOM.safeSetHTML(button, '<i class="fa-regular fa-minus"></i>');
-                        icon.style.transform = "rotate(0deg)";
-                    }, 100);
-                    
-                } else {
-                    // Collapse animation
-                    content.classList.remove("expanded");
-                    content.classList.add("collapsed");
-                    
-                    // Change icon with animation
-                    const icon = button.querySelector("i");
-                    icon.style.transform = "rotate(180deg)";
-                    setTimeout(() => {
-                        UcursedntUtils.DOM.safeSetHTML(button, '<i class="fa-regular fa-plus"></i>');
-                        icon.style.transform = "rotate(0deg)";
-                    }, 100);
-                }
-                
-                // Save state after animation
-                setTimeout(async () => {
-                    await saveCollapsableState();
-                }, 300);
-            });
-        });
-    }
+    const Utils = UcursedntUtils;
+    const STORAGE_KEY = 'collapsableState';
 
-
-    // Apply macOS dock-like magnification to direct children of a container
-    function applyDockEffect(container) {
-        const SCALES = [1.1, 1.05, 1.01];
-        const items = Array.from(container.children);
-        if (items.length === 0) return;
-
-        function applyDock(hoveredIndex) {
-            items.forEach((item, i) => {
-                const dist = Math.abs(i - hoveredIndex);
-                const scale = dist < SCALES.length ? SCALES[dist] : 1;
-                item.style.transform = scale !== 1 ? `scale(${scale})` : '';
-            });
+    Utils.UI.ensureIconButtonStyles();
+    Utils.UI.injectStyles('ucd-collapsable-styles', `
+        #modulos { interpolate-size: allow-keywords; }
+        #modulos .collapsable-content {
+            overflow: clip; overflow-clip-margin: .6em;
+            transition: height .3s cubic-bezier(.4, 0, .2, 1), opacity .25s ease, visibility 0s;
         }
-
-        function resetDock() {
-            items.forEach(item => { item.style.transform = ''; });
+        #modulos .ucd-collapsed > .collapsable-content {
+            height: 0; opacity: 0; visibility: hidden; margin-block: 0; padding-block: 0;
+            transition: height .3s cubic-bezier(.4, 0, .2, 1), opacity .25s ease, visibility 0s .3s;
         }
+        #modulos h1 > button.collapsable-button { margin-left: .3em; font-size: .8em; }
+        @media (prefers-reduced-motion: reduce) {
+            #modulos .collapsable-content, #modulos .ucd-collapsed > .collapsable-content { transition: none; }
+        }
+    `);
 
-        items.forEach((item, index) => {
-            item.addEventListener('mouseenter', () => applyDock(index));
+    // Texto propio del encabezado (sin insignias ni botones)
+    function headerTitle(header) {
+        return Array.from(header.childNodes)
+            .filter(node => node.nodeType === Node.TEXT_NODE)
+            .map(node => node.nodeValue)
+            .join('')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    const sections = Array.from(modulos.querySelectorAll(':scope > div > h1'))
+        .map(header => ({ header, section: header.parentElement, content: header.nextElementSibling, title: headerTitle(header) }))
+        .filter(s => s.content && (s.section.id || s.title));
+    if (!sections.length) return;
+    sections.forEach(s => { s.key = s.section.id || `titulo:${s.title}`; });
+
+    const stored = await Utils.Storage.get(STORAGE_KEY);
+    const state = stored && typeof stored === 'object' ? Object.assign({}, stored) : {};
+
+    // Claves antiguas (texto del encabezado, a veces con el número de la insignia pegado) → id
+    let migrated = false;
+    sections.forEach(s => {
+        if (state[s.key] !== undefined || !s.title) return;
+        const normalize = text => text.replace(/\s+/g, ' ').trim();
+        const legacyKey = Object.keys(state).find(key => normalize(key) === s.title || normalize(key.replace(/\s*\d+\s*$/, '')) === s.title);
+        if (legacyKey === undefined) return;
+        state[s.key] = state[legacyKey];
+        delete state[legacyKey];
+        migrated = true;
+    });
+
+    async function save() {
+        await Utils.Storage.set(STORAGE_KEY, state);
+    }
+
+    sections.forEach(s => {
+        s.content.classList.add('collapsable-content');
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ucd-icon-btn collapsable-button';
+        const icon = document.createElement('i');
+        icon.setAttribute('aria-hidden', 'true');
+        button.appendChild(icon);
+
+        const render = () => {
+            const collapsed = s.section.classList.contains('ucd-collapsed');
+            icon.className = collapsed ? 'fa-regular fa-plus' : 'fa-regular fa-minus';
+            button.setAttribute('aria-expanded', String(!collapsed));
+            const label = `${collapsed ? 'Mostrar' : 'Ocultar'} ${s.title || 'sección'}`;
+            button.title = label;
+            button.setAttribute('aria-label', label);
+        };
+
+        s.section.classList.toggle('ucd-collapsed', state[s.key] === 'collapsed');
+        render();
+
+        button.addEventListener('click', async () => {
+            const collapsed = s.section.classList.toggle('ucd-collapsed');
+            render();
+            // Logro por interacción: primer clic en un botón de colapsar
+            Utils.Flags.setOnce('collapsableMenusFirstClick');
+            state[s.key] = collapsed ? 'collapsed' : 'expanded';
+            await save();
         });
 
-        container.addEventListener('mouseleave', resetDock);
-    }
+        s.header.appendChild(button);
+    });
 
-    // Save every collapsable state in Chrome Storage (storage.sync; solo si cambió)
-    let lastSavedState = null;
-    async function saveCollapsableState() {
-        const modulos = document.querySelector("#modulos");
-        if (!modulos) return;
-        
-        const state = {};
-        modulos.querySelectorAll("div > h1").forEach(section => {
-            const content = section.nextElementSibling;
-            // Save based on CSS classes instead of display style
-            state[section.innerText] = content.classList.contains("collapsed") ? "collapsed" : "expanded";
-        });
-        const snapshot = JSON.stringify(state);
-        if (snapshot === lastSavedState) return;
-        lastSavedState = snapshot;
-        await UcursedntUtils.Storage.set("collapsableState", state);
-    }
-
-    // Load every collapsable state from Chrome Storage
-    async function loadCollapsableState() {
-        const modulos = document.querySelector("#modulos");
-        if (!modulos) return;
-        
-        const state = await UcursedntUtils.Storage.get("collapsableState");
-        if (!state) return;
-        lastSavedState = JSON.stringify(state);
-        modulos.querySelectorAll("div > h1").forEach(section => {
-            const content = section.nextElementSibling;
-            const button = section.querySelector("button");
-            
-            if (state[section.innerText] === "collapsed") {
-                // Apply collapsed state
-                content.classList.remove("expanded");
-                content.classList.add("collapsed");
-                if (button) {
-                    UcursedntUtils.DOM.safeSetHTML(button, '<i class="fa-regular fa-plus"></i>');
-                }
-            } else {
-                // Apply expanded state (default)
-                content.classList.remove("collapsed");
-                content.classList.add("expanded");
-                content.style.maxHeight = content.scrollHeight + "px";
-                if (button) {
-                    UcursedntUtils.DOM.safeSetHTML(button, '<i class="fa-regular fa-minus"></i>');
-                }
-            }
-        });
-    }
-
-    // Main execution with error handling
-    try {
-        // Verificar si la configuración de collapsableMenus está activada
-        if (!await UcursedntUtils.Settings.isEnabled('collapsableMenus')) return;
-
-        // Call the functions
-        makeCollapsable();
-        await loadCollapsableState();
-        window.addEventListener("beforeunload", saveCollapsableState);
-    } catch (error) {
-        console.log('Error in collapsableMenus script:', error);
-        // Don't throw the error to avoid breaking other scripts
-    }
-
+    if (migrated) await save();
 })();
