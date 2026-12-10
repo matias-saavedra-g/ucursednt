@@ -14,10 +14,6 @@
         return; 
     }
 
-    // ── 2. Lógica de Extracción Limpia ───────────────────────────────────────
-    // Extrae SOLO el texto directo del h1, ignorando los menús y botones hijos
-
-
     // ── 3. Lógica de Reemplazo en el DOM ─────────────────────────────────────
     function replaceCourseName(originalName, newName) {
         if (!originalName || !newName) return;

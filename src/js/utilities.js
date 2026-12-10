@@ -134,11 +134,6 @@
         Browser: {
             isExtensionContextValid: function() {
                 return typeof browser !== 'undefined' && browser.runtime && browser.runtime.id;
-            },
-
-            safeSendRuntimeMessage: async function(message) {
-                console.log('Runtime messages disabled - background worker removed');
-                return { success: false, error: 'background_worker_removed' };
             }
         },
 
@@ -602,40 +597,7 @@
         }
     };
 
-    // ── 9. GLOBAL ALIASES (Backward Compatibility) ───────────────────────
-    // Expose functions globally so existing code doesn't need to be renamed
-    
-    // Storage
-    window.getStorageItem = window.UcursedntUtils.Storage.get;
-    window.setStorageItem = window.UcursedntUtils.Storage.set;
-    window.getAllChromeStorageItems = window.UcursedntUtils.Storage.getAll;
-    window.removeChromeStorageItem = window.UcursedntUtils.Storage.remove;
-    window.clearChromeStorage = window.UcursedntUtils.Storage.clear;
-    
-    // Legacy safe storage wrappers
-    window.safeChromeStorageGet = window.UcursedntUtils.Storage.get;
-    window.safeChromeStorageSet = window.UcursedntUtils.Storage.set;
-
-    // DOM / Clipboard / HTML
-    window.copyToClipboard = window.UcursedntUtils.DOM.copyToClipboard;
-    window.getHTML = window.UcursedntUtils.DOM.getHTML;
-    window.safeSetHTML = window.UcursedntUtils.DOM.safeSetHTML;
-    window.safeAppendHTML = window.UcursedntUtils.DOM.safeAppendHTML;
-
-    // Browser Context
-    window.isExtensionContextValid = window.UcursedntUtils.Browser.isExtensionContextValid;
-    window.contextCheck = window.UcursedntUtils.Browser.isExtensionContextValid; // From AI Popup
-    window.safeSendRuntimeMessage = window.UcursedntUtils.Browser.safeSendRuntimeMessage;
-
-    // U-Cursos Specifics
-    window.isForumPage = window.UcursedntUtils.Ucursos.isForumPage;
-    window.getCourseName = window.UcursedntUtils.Ucursos.getCourseName;
-    window.getTasksUrl = window.UcursedntUtils.Ucursos.getTasksUrl;
-    window.toJSON = window.UcursedntUtils.Ucursos.toJSON;
-
-    // Date
-    window.startOfWeek = window.UcursedntUtils.Date.startOfWeek;
-
+    // ── 9. Alias global (lo usan forumDownload.js y tareaPrefill.js) ─────
     // Avisos: toast en vez de alert() bloqueante
     window.showExtensionAlert = function(message) {
         window.UcursedntUtils.UI.toast({ title: String(message) });

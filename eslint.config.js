@@ -21,10 +21,7 @@ export default [
             'node_modules/**',
             'scripts/logs/**',
             'src/js/browser-polyfill.min.js',
-            'src/js/ical.js',
-            // Archivos muertos que se eliminan en el paso siguiente del plan de la auditoría
-            'src/js/urlUtils.js',
-            'src/js/storageUtils.js'
+            'src/js/core/browser-polyfill.min.js'
         ]
     },
     js.configs.recommended,

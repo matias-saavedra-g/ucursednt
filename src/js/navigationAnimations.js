@@ -1,10 +1,4 @@
 (async function() {
-    // Check if extension context is still valid
-    
-
-    // Function to get an item from Chrome Storage
-    
-
     // Logro "Animaciones de Navegación": se marca la primera vez que se pasa el cursor por el menú
     let discovered = false;
     async function markDiscovered() {

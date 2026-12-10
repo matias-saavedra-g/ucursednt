@@ -1,10 +1,4 @@
 (async function() {
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    
-
     // Check if the page URL matches the PDF viewer pattern
     const pdfViewerURL = /https:\/\/www\.u-cursos\.cl\/\w+\/\d+\/\d+\/\w+\/\d+\/material_docente\/detalle\?id=\d+/;
 

@@ -1,13 +1,4 @@
 (async function() {
-    // Check if extension context is still valid
-    
-
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    
-    
     // Make every section collapsable and adds a button next to each section to collapse it using fa-compress
     // and fa-expand icons with sleek animations
     // Each section is identified by document.querySelector("#modulos")

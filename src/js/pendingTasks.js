@@ -1,16 +1,4 @@
 (async function() {
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    
-
-    // Function to request background fetch of notifications (removed - no background worker)
-    async function requestBackgroundFetch() {
-        // Background worker removed - this function is now a no-op
-        console.log('Background fetch disabled - no background worker');
-    }
-
     // Function to count pending tasks (used when on the tasks page)
     function countPendingTasks() {
         const pendingTasks = document.querySelectorAll("tbody > tr > td.rel > h1");
@@ -89,17 +77,6 @@
         });
     }
 
-    // Function to refresh notifications display
-    async function refreshNotifications() {
-        const pendingTasksCount = await UcursedntUtils.Storage.get("pendingTasksCount");
-        if (pendingTasksCount !== null) {
-            await notifyPendingTasks(pendingTasksCount);
-        }
-    }
-
-    // Listen for updates from background worker (removed - no background worker)
-    // browser.runtime.onMessage.addListener removed
-
     const settings = await UcursedntUtils.Storage.get("settings");
     if (settings && settings.features && settings.features.pendingTasks) {
         // URL pattern for tasks page (user ID format only)
@@ -113,13 +90,10 @@
             console.log('On tasks page, counting local tasks');
             const pendingCount = countPendingTasks();
             await UcursedntUtils.Storage.set("pendingTasksCount", pendingCount);
-            // Background worker removed - no background fetch
         }
         
         // Always display current stored count
         const pendingTasksCount = await UcursedntUtils.Storage.get("pendingTasksCount");
         await notifyPendingTasks(pendingTasksCount || 0);
-        
-        // Background worker removed - no fresh data requests
     }
 })();

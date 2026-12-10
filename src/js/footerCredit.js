@@ -3,9 +3,6 @@
 
 (async function() {
 
-    // Function to get an item from Chrome Storage
-    
-
     // Check if the feature is enabled in settings
     const settings = await UcursedntUtils.Storage.get("settings");
     if (settings && settings.features && !settings.features.footerCredit) {

@@ -3,12 +3,6 @@
 
 (async function() {
 
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    
-
     const currentUrl = window.location.href;
     const taskDetailRegex = /^https:\/\/www\.u-cursos\.cl\/.*\/.*\/.*\/.*\/.*\/tareas\/detalle.*/;
     const taskAreaRegex  = /^https:\/\/www\.u-cursos\.cl\/.*\/.*\/.*\/.*\/.*\/tareas.*/;

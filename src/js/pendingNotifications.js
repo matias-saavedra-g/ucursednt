@@ -1,16 +1,4 @@
 (async function() {
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    
-
-    // Function to request background fetch of notifications (removed - no background worker)
-    async function requestBackgroundFetch() {
-        // Background worker removed - this function is now a no-op
-        console.log('Background fetch disabled - no background worker');
-    }
-
     // This script will iterate over menu elements (modulos) and retrieve the pending notifications and will display them in the menu header
     function countPendingNotifications() {
         // Counts the number of pending notifications by iterating over document.querySelectorAll("a.nuevo")
@@ -78,17 +66,6 @@
         });
     }
 
-    // Function to refresh notifications display
-    async function refreshNotifications() {
-        const pendingNotificationsCount = await UcursedntUtils.Storage.get("pendingNotificationsCount");
-        if (pendingNotificationsCount !== null) {
-            await notifyPending(pendingNotificationsCount);
-        }
-    }
-
-    // Listen for updates from background worker (removed - no background worker)
-    // browser.runtime.onMessage.addListener removed
-
     // Main function to count and notify about pending notifications
     const settings = await UcursedntUtils.Storage.get("settings");
     if (settings && settings.features && settings.features.pendingNotifications) {
@@ -98,13 +75,10 @@
         if (currentUrl.test(window.location.href)) {
             const pendingCount = countPendingNotifications();
             await UcursedntUtils.Storage.set("pendingNotificationsCount", pendingCount);
-            // Background worker removed - no background fetch
         }
         
         // Always display current stored count
         const pendingNotificationsCount = await UcursedntUtils.Storage.get("pendingNotificationsCount");
         await notifyPending(pendingNotificationsCount || 0);
-        
-        // Background worker removed - no fresh data requests
     }
 })();

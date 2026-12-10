@@ -9,15 +9,9 @@
 
     // ── Guard: only run on forum pages ────────────────────────────────────────
 
-    
-
     if (!UcursedntUtils.Ucursos.isForumPage()) return;
 
     // ── Settings check ────────────────────────────────────────────────────────
-
-    
-
-    
 
     const settings = await UcursedntUtils.Storage.get('settings');
     if (settings && settings.features && settings.features.forumDownload === false) return;
@@ -145,8 +139,6 @@
             return `${header}\n\n${body}`;
         }).join('\n\n\n');
     }
-
-    
 
     function csvEscape(val) {
         const s = String(val == null ? '' : val).replace(/"/g, '""');

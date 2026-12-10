@@ -2,17 +2,6 @@
 
 (async function() {
 
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    /**
-     * Retrieves the value associated with the specified key from the Chrome storage.
-     * @param {string} key - The key to retrieve the value for.
-     * @returns {Promise<any>} The value associated with the key, or null if the key does not exist.
-     */
-    
-
     const settings = await UcursedntUtils.Storage.get("settings");
     if (settings) {
         const popupGradingConfig = settings.features.popupGrading;

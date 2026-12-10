@@ -1,11 +1,6 @@
 // userDataCapture.js - Captures user ID and campus information from U-Cursos URLs (only once)
 
 (async function() {
-    // Storage utility functions
-    
-
-    
-
     // Check if we already have all necessary user data
     const existingUserId = await UcursedntUtils.Storage.get('userId');
     const existingCampus = await UcursedntUtils.Storage.get('campus');

@@ -1,16 +1,5 @@
 (async function() {
 
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    /**
-     * Retrieves an item from the Chrome storage based on the provided key.
-     * @param {string} key - The key of the item to retrieve from the Chrome storage.
-     * @returns {Promise<any>} - The retrieved item, or null if the item does not exist.
-     */
-    
-
     const settings = await UcursedntUtils.Storage.get("settings");
     if (settings) {
         const otrasRealizacionesConfig = settings.features.otrasRealizaciones;

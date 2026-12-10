@@ -1,16 +1,5 @@
 (async function() {
 
-    // Función para establecer un dato en Chrome Storage
-    
-
-    // Función para obtener un dato de Chrome Storage
-    /**
-     * Retrieves the value associated with the specified key from the Chrome storage.
-     * @param {string} key - The key to retrieve the value for.
-     * @returns {any} - The value associated with the key, or null if the key does not exist.
-     */
-    
-
     // Verificar si estamos en la URL del homepage de u-cursos
     const currentUrl2 = window.location.href;
     const regex1 = /^https:\/\/www\.u-cursos\.cl\/usuario\/.*$/;

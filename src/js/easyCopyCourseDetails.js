@@ -1,17 +1,5 @@
 (async function() {
 
-    // Function to set an item in Chrome Storage
-    
-
-    // Function to get an item from Chrome Storage
-    
-
-    // Función para copiar texto al portapapeles
-    
-
-    // Función para obtener el nombre del curso
-    
-
     // Función para obtener el código del curso
     function getCourseCode() {
         // Obtener el elemento que coincide

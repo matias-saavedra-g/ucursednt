@@ -31,16 +31,6 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
-        "js/popup.js"
-      ]
-    },
-    {
-      "matches": [
-        "*://*.u-cursos.cl/*"
-      ],
-      "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
         "js/userDataCapture.js",
         "js/otrasRealizaciones.js"
       ]
@@ -98,8 +88,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
-        "js/weekCounter.js",
-        "js/ical.js"
+        "js/weekCounter.js"
       ],
       "run_at": "document_end"
     },
