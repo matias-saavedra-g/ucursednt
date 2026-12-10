@@ -439,6 +439,19 @@
             }
         },
 
+        // ── 5b. Versiones AA.MM.V (compara número a número; > 0 si a es más nueva) ──
+        Version: {
+            compare: function(a, b) {
+                const pa = String(a || '0').split('.').map(Number);
+                const pb = String(b || '0').split('.').map(Number);
+                for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+                    const diff = (pa[i] || 0) - (pb[i] || 0);
+                    if (diff) return diff;
+                }
+                return 0;
+            }
+        },
+
         // ── 6. Achievements Utilities ────────────────────────────────────────
         // Los logros desbloqueados se guardan como { [id]: timestamp } y nunca se
         // quitan, aunque luego se desactive la función que los otorgó.

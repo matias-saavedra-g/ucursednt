@@ -101,15 +101,7 @@
         return TASKS.filter(task => !task.feature || Utils.Settings.isEnabledIn(features, task.feature));
     }
 
-    function compareVersions(a, b) {
-        const pa = String(a || '0').split('.').map(Number);
-        const pb = String(b || '0').split('.').map(Number);
-        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-            const diff = (pa[i] || 0) - (pb[i] || 0);
-            if (diff) return diff;
-        }
-        return 0;
-    }
+    const compareVersions = Utils.Version.compare;
 
     // Foro del curso más reciente del menú (cualquier facultad); si no hay cursos, el de una comunidad
     function findForumUrl() {

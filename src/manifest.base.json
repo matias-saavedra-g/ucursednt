@@ -85,6 +85,7 @@
         "js/core/utilities.js",
         "js/core/catalog.js",
         "js/features/easyCopyGrades.js",
+        "js/features/gradesMath.js",
         "js/features/gradesWeights.js",
         "js/features/popupGrading.js"
       ],

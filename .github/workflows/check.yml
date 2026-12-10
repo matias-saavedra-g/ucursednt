@@ -1,7 +1,7 @@
 name: Check
 
-# Compila la extensión y corre el lint (ESLint + web-ext lint) en cada pull request
-# y en cada push a main. No usa secretos.
+# Compila la extensión y corre el lint (ESLint + web-ext lint) y los tests (Vitest) en cada
+# pull request y en cada push a main. No usa secretos.
 
 on:
   pull_request:
@@ -41,3 +41,6 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Tests
+        run: npm test
