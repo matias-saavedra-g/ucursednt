@@ -111,14 +111,14 @@
         return 0;
     }
 
-    // Primer foro de curso compatible con las funciones de foro (ver matches del manifest)
+    // Foro del curso más reciente del menú (cualquier facultad); si no hay cursos, el de una comunidad
     function findForumUrl() {
-        const course = /^https:\/\/www\.u-cursos\.cl\/(?:ingenieria\/(\d{4})\/([12])\/[^/]+\/[^/]+|uchile\/(\d{4})\/0\/[^/]+\/1)\/$/;
+        const course = /^https:\/\/www\.u-cursos\.cl\/[^/]+\/(\d{4})\/(\d+)\/[^/]+\/[^/]+\/$/;
         const candidates = Array.from(document.querySelectorAll('#navigation-wrapper a[href], #modulos a[href]'))
             .map(a => ({ href: a.href, match: a.href.match(course) }))
             .filter(c => c.match)
-            // Primero los ramos de Ingeniería más recientes, luego las comunidades
-            .sort((x, y) => (Number(y.match[1] || 0) * 10 + Number(y.match[2] || 0)) - (Number(x.match[1] || 0) * 10 + Number(x.match[2] || 0)));
+            .map(c => ({ href: c.href, rank: c.match[2] === '0' ? 0 : Number(c.match[1]) * 10 + Number(c.match[2]) }))
+            .sort((x, y) => y.rank - x.rank);
         return candidates.length ? `${candidates[0].href}foro/` : null;
     }
 

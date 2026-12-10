@@ -22,6 +22,8 @@
         return textLines.length > 0 ? textLines.length : 1;
     }
 
+    // Solo en foros (de cursos, comunidades o instituciones, de cualquier facultad)
+    if (!UcursedntUtils.Ucursos.isForumPage()) return;
     if (!await UcursedntUtils.Settings.isEnabled('muchoTexto')) return;
 
     // Add modern CSS styles for Mucho Texto buttons

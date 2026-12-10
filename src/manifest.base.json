@@ -95,7 +95,7 @@
     },
     {
       "matches": [
-        "*://*.u-cursos.cl/ingenieria/*/*/*/*notas/*"
+        "*://*.u-cursos.cl/*/*/*/*/*/notas/*"
       ],
       "js": [
         "js/browser-polyfill.min.js",
@@ -132,10 +132,7 @@
     },
     {
       "matches": [
-        "*://*.u-cursos.cl/ingenieria/2/foro_institucion/*",
-        "*://www.u-cursos.cl/ingenieria/*/*/*/*/foro/*",
-        "*://www.u-cursos.cl/uchile/4/foro_institucion/",
-        "*://www.u-cursos.cl/uchile/*/0/*/1/foro/"
+        "*://www.u-cursos.cl/*"
       ],
       "js": [
         "js/browser-polyfill.min.js",
@@ -147,10 +144,7 @@
     },
     {
       "matches": [
-        "*://*.u-cursos.cl/ingenieria/2/foro_institucion/*",
-        "*://www.u-cursos.cl/ingenieria/*/*/*/*/foro/*",
-        "*://www.u-cursos.cl/uchile/4/foro_institucion/",
-        "*://www.u-cursos.cl/uchile/*/0/*/1/foro/"
+        "*://www.u-cursos.cl/*"
       ],
       "js": [
         "js/browser-polyfill.min.js",
