@@ -9,6 +9,8 @@
     window.askAILoaded = true;
 
     if (!await UcursedntUtils.Settings.isEnabled('aiChatPopup')) return;
+    // Solo con sesión iniciada y en la ventana principal (no en la portada ni en popups)
+    if (!UcursedntUtils.Ucursos.isLoggedIn() || window.opener) return;
 
     const AI = UcursedntUtils.AI;
     const MAX_CONTEXT_CHARS = 6000;
@@ -50,7 +52,7 @@
                 box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
                 display: flex; flex-direction: column; gap: 10px;
             }
-            .ucd-ask-panel[hidden] { display: none; }
+            .ucd-ask-panel[hidden], .ucd-ask-note[hidden] { display: none; }
             .ucd-ask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
             .ucd-ask-head strong { font-size: 15px; }
             .ucd-ask-close { background: none; border: 0; padding: 4px; margin: 0; color: inherit; opacity: .6; cursor: pointer; line-height: 0; }
@@ -91,7 +93,8 @@
                     </button>
                 </div>
                 <textarea id="ucd-ask-question" rows="4" placeholder="¿Qué quieres preguntar? Ej: resume esta página en 5 puntos"></textarea>
-                <label class="ucd-ask-context" for="ucd-ask-include"><input type="checkbox" id="ucd-ask-include" checked> Incluir el texto de esta página</label>
+                <label class="ucd-ask-context" for="ucd-ask-include"><input type="checkbox" id="ucd-ask-include"> Incluir el texto de esta página</label>
+                <p class="ucd-ask-note ucd-ask-privacy" hidden>Se enviará el texto de esta página (notas, nombres, correos…) al asistente, dentro del enlace: queda en el historial del navegador y del asistente.</p>
                 <div class="ucd-ask-row">
                     <select id="ucd-ask-provider" class="ucd-select" aria-label="Asistente">${providerOptions}</select>
                     <button type="button" class="boton" id="ucd-ask-send">Abrir</button>
@@ -108,6 +111,8 @@
         const mascot = root.querySelector('.ucd-ask-mascot');
         const question = root.querySelector('#ucd-ask-question');
         const include = root.querySelector('#ucd-ask-include');
+        const privacyNote = root.querySelector('.ucd-ask-privacy');
+        include.addEventListener('change', () => { privacyNote.hidden = !include.checked; });
         const provider = root.querySelector('#ucd-ask-provider');
         const sendBtn = root.querySelector('#ucd-ask-send');
 
