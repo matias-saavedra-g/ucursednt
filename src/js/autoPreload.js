@@ -1,4 +1,8 @@
 // autoPreload.js - Lightweight Infinite scroll for U-Cursos pagination
+// Al llegar al final de un listado paginado (historial, foro...) carga la página siguiente y
+// agrega sus elementos. Solo avanza (páginas posteriores a la actual, en orden) y avisa con el
+// evento "ucd:content-added" en document ({ detail: { nodes } }) para que otras funciones
+// (Funciones IA del foro, Mucho Texto) procesen lo nuevo.
 
 (async function() {
     'use strict';
@@ -19,16 +23,30 @@
     const visitedUrls = new Set([window.location.href.split('#')[0]]);
     const urlsToLoad = [];
 
+    // Número de página de una URL del paginador (?p= en listados, ?offset= en foros; sin parámetro = 0)
+    function pageNumber(url) {
+        try {
+            const params = new URL(url, location.href).searchParams;
+            for (const name of ['p', 'offset']) {
+                if (params.has(name)) return Number(params.get(name)) || 0;
+            }
+        } catch (e) {}
+        return 0;
+    }
+    const currentPage = pageNumber(location.href);
+
+    // Solo páginas posteriores a la actual, de menor a mayor
     function queuePaginationLinks(context) {
         const links = Array.from(context.querySelectorAll('.paginas.no-movil a'))
             .map(a => a.href.split('#')[0])
             .filter(href => href && !href.includes('javascript'));
         
         links.forEach(url => {
-            if (!visitedUrls.has(url) && !urlsToLoad.includes(url)) {
+            if (pageNumber(url) > currentPage && !visitedUrls.has(url) && !urlsToLoad.includes(url)) {
                 urlsToLoad.push(url);
             }
         });
+        urlsToLoad.sort((a, b) => pageNumber(a) - pageNumber(b));
     }
 
     queuePaginationLinks(document);
@@ -69,21 +87,28 @@
             
             const doc = new DOMParser().parseFromString(html, 'text/html');
             const newItems = doc.querySelectorAll(itemSelector);
+            const added = [];
             
             newItems.forEach(item => {
                 let isDuplicate = false;
                 if (item.id && document.getElementById(item.id)) {
                     isDuplicate = true;
                 } else {
-                    const anchor = item.querySelector('a');
-                    if (anchor && document.querySelector(`a[href="${anchor.getAttribute('href')}"]`)) {
+                    const anchor = item.querySelector('a[href]');
+                    if (anchor && document.querySelector(`a[href="${CSS.escape(anchor.getAttribute('href'))}"]`)) {
                         isDuplicate = true;
                     }
                 }
                 if (!isDuplicate) {
-                    sentinel.parentNode.insertBefore(item.cloneNode(true), sentinel);
+                    const node = item.cloneNode(true);
+                    sentinel.parentNode.insertBefore(node, sentinel);
+                    added.push(node);
                 }
             });
+
+            if (added.length) {
+                document.dispatchEvent(new CustomEvent('ucd:content-added', { detail: { nodes: added } }));
+            }
 
             queuePaginationLinks(doc);
 

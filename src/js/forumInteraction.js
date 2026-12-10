@@ -187,12 +187,11 @@
         initializeForumInteraction();
     }
 
-    // Threads cargados después (autocarga de páginas) también reciben el select
-    const observer = new MutationObserver(mutations => {
-        if (enabled && mutations.some(m => Array.from(m.addedNodes).some(n => n.nodeType === 1 && (n.matches?.(SELECTORS.thread) || n.querySelector?.(SELECTORS.thread))))) {
-            processThreads(document.querySelectorAll(SELECTORS.thread));
-        }
+    // Hilos cargados después por la autocarga de páginas (autoPreload.js) también reciben el select
+    document.addEventListener('ucd:content-added', event => {
+        if (!enabled) return;
+        const nodes = (event.detail && event.detail.nodes) || [];
+        processThreads(nodes.filter(node => node.nodeType === 1 && node.matches(SELECTORS.thread)));
     });
-    observer.observe(document.body, { childList: true, subtree: true });
 
 })();

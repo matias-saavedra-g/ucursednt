@@ -74,14 +74,17 @@
     // Initialize styles
     addMuchoTextoStyles();
 
-    for (let i = 0; i < text.length; i++) {
-        const options = text[i].lastElementChild;
+    function processTexto(texto) {
+        if (texto.dataset.ucdMuchoTexto) return;
+        texto.dataset.ucdMuchoTexto = 'true';
+
+        const options = texto.lastElementChild;
         // Safety check: Ensure we are only pulling out the options menu, not actual text
         const hasOptions = options && options.classList.contains('opciones');
         
-        if (hasOptions) text[i].removeChild(options);
+        if (hasOptions) texto.removeChild(options);
 
-        const text_length = countLines(text[i]);
+        const text_length = countLines(texto);
         
         if (text_length > paragraph_limit) {
             
@@ -90,8 +93,8 @@
             wrapper.className = 'mucho-texto-content';
             
             // 2. Physically move all existing child nodes into the wrapper safely
-            while (text[i].firstChild) {
-                wrapper.appendChild(text[i].firstChild);
+            while (texto.firstChild) {
+                wrapper.appendChild(texto.firstChild);
             }
 
             // 3. Create the toggle button
@@ -120,11 +123,20 @@
             });
 
             // 5. Inject the wrapper and button back into the post
-            text[i].appendChild(wrapper);
-            text[i].appendChild(btn);
+            texto.appendChild(wrapper);
+            texto.appendChild(btn);
         }
         
         // 6. Put the options footer back at the bottom if it existed
-        if (hasOptions) text[i].appendChild(options);
+        if (hasOptions) texto.appendChild(options);
     }
+
+    Array.from(text).forEach(processTexto);
+
+    // Posts agregados después por la autocarga de páginas (autoPreload.js)
+    document.addEventListener('ucd:content-added', event => {
+        ((event.detail && event.detail.nodes) || []).forEach(node => {
+            if (node.nodeType === 1) node.querySelectorAll('.texto').forEach(processTexto);
+        });
+    });
 })();
