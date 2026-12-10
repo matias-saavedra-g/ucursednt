@@ -28,7 +28,7 @@ async function cleanupDeprecatedAIData() {
 // Cachés y contadores pasan de storage.sync (cuotas chicas, se sincroniza entre equipos)
 // a storage.local. Se copian solo si local no tiene ya un valor (una página pudo migrarlos
 // antes con Storage.local.getMigrated) y luego se borran de sync. Ver docs/STORAGE.md.
-const SYNC_TO_LOCAL_KEYS = ['pendingTasksCount', 'pendingNotificationsCount', 'ucursosActivity', 'pendingSubmissionSound'];
+const SYNC_TO_LOCAL_KEYS = ['pendingTasksCount', 'ucursosActivity'];
 const SYNC_TO_LOCAL_PREFIXES = ['weekCache_'];
 const WEEK_CACHE_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
 
@@ -45,6 +45,19 @@ async function migrateSyncToLocal() {
         await browser.storage.sync.remove(keys);
     } catch (error) {
         console.warn('Could not migrate storage to local:', error);
+    }
+}
+
+// Claves que ya nada lee (en sync o local, según la versión que las escribió):
+// pendingSubmissionSound pasó a sessionStorage, pendingNotificationsCount se calcula en cada página.
+const DEPRECATED_KEYS = ['pendingSubmissionSound', 'pendingNotificationsCount'];
+
+async function removeDeprecatedKeys() {
+    try {
+        await browser.storage.sync.remove(DEPRECATED_KEYS);
+        await browser.storage.local.remove(DEPRECATED_KEYS);
+    } catch (error) {
+        console.warn('Could not remove deprecated keys:', error);
     }
 }
 
@@ -66,6 +79,7 @@ browser.runtime.onInstalled.addListener(async (details) => {
     if (details.reason === 'update') {
         await cleanupDeprecatedAIData();
         await migrateSyncToLocal();
+        await removeDeprecatedKeys();
         await cleanupOldWeekCaches();
     }
     // La bienvenida y el recorrido guiado (onboarding.js) se muestran en U-Cursos

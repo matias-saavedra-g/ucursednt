@@ -32,6 +32,7 @@ PACKAGE_ALLOWLIST = [
     'js/**/*',
     'icons/icon*.png',
     'images/ucursitos.png',
+    'sounds/*.wav',
 ]
 
 

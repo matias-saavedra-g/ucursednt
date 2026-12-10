@@ -202,22 +202,22 @@
     }
 
     async function createSoundConfigSection() {
-        const defaultVideoId = '_Z3ra0CxCE0';
-        const defaultUrl = `https://www.youtube.com/watch?v=${defaultVideoId}`;
+        // Hasta 26.11.1 el sonido por defecto era este video; guardado así equivale a "sin video propio"
+        const legacyDefaultVideoId = '_Z3ra0CxCE0';
         const soundSettings = await UcursedntUtils.Storage.get('taskSubmissionSoundSettings') || {};
-        const currentVideoId = soundSettings.videoId || defaultVideoId;
+        const currentVideoId = soundSettings.videoId && soundSettings.videoId !== legacyDefaultVideoId ? soundSettings.videoId : null;
 
         const section = document.createElement('section');
         UcursedntUtils.DOM.safeSetHTML(section, `
             ${Pages.sectionHeading('music', 'Sonido de entrega de tareas')}
-            <p class="ucd-section-intro">Elige el video de YouTube cuyo audio suena al entregar una tarea.</p>
+            <p class="ucd-section-intro">Al entregar una tarea suena un sonido incluido en la extensión. Si prefieres, usa el audio de un video de YouTube.</p>
             <table class="form big">
                 <tbody>
                     <tr>
-                        <th><label for="sound-youtube-url">URL o ID de YouTube</label></th>
+                        <th><label for="sound-youtube-url">Video de YouTube (opcional)</label></th>
                         <td>
-                            <input type="text" id="sound-youtube-url" placeholder="${defaultUrl}">
-                            <span class="ucd-help">Acepta la URL completa o el ID de 11 caracteres. Déjalo vacío para usar el sonido por defecto (<a href="${defaultUrl}" target="_blank" rel="noopener noreferrer">escuchar</a>).</span>
+                            <input type="text" id="sound-youtube-url" placeholder="https://www.youtube.com/watch?v=…">
+                            <span class="ucd-help">Acepta la URL completa o el ID de 11 caracteres. Déjalo vacío para usar el sonido incluido. Con un video, YouTube recibe la visita.</span>
                             <div class="wrong" id="sound-error" hidden>La URL o el ID no son válidos. Revisa que sea un enlace de YouTube o un ID de 11 caracteres.</div>
                         </td>
                     </tr>
@@ -225,17 +225,22 @@
             </table>
             <div class="ucd-actions">
                 <button type="button" class="boton ok" id="sound-save">${icon('save')} Guardar sonido</button>
+                <button type="button" class="boton" id="sound-preview">${icon('music')} Escuchar el sonido incluido</button>
             </div>
         `);
 
         const urlInput = section.querySelector('#sound-youtube-url');
         const errorBox = section.querySelector('#sound-error');
         const saveBtn = section.querySelector('#sound-save');
-        urlInput.value = currentVideoId !== defaultVideoId ? `https://www.youtube.com/watch?v=${currentVideoId}` : '';
+        urlInput.value = currentVideoId ? `https://www.youtube.com/watch?v=${currentVideoId}` : '';
+
+        section.querySelector('#sound-preview').addEventListener('click', () => {
+            new Audio(browser.runtime.getURL('sounds/entrega.wav')).play().catch(() => {});
+        });
 
         saveBtn.addEventListener('click', async () => {
             const input = urlInput.value.trim();
-            let videoId = defaultVideoId;
+            let videoId = null;
             if (input) {
                 const extracted = extractYouTubeVideoId(input);
                 if (!extracted) {
