@@ -129,8 +129,8 @@ README_SHOTS = {
         'selectors': ['#navigation-wrapper li.servicio_tareas_usuario'], 'pad': 10,
     },
     'pendingNotifications': {
-        'url': BASE_URL, 'wait_for': '#pending-notifications',
-        'selectors': ['#modulos h1:has(#pending-notifications)'], 'pad': 10,
+        'url': BASE_URL, 'wait_for': '#modulos h1 .ucd-section-badge',
+        'selectors': ['#modulos h1:has(.ucd-section-badge)'], 'pad': 10,
     },
     'weekCounter': {
         'url': r'/horario(_curso)?/', 'wait_for': '.ucursednt-semana-lectiva',
