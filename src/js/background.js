@@ -42,7 +42,6 @@ const AI_PROVIDERS = {
     gemini: { label: 'Gemini', url: 'https://gemini.google.com/app', origin: 'https://gemini.google.com/*' },
     perplexity: { label: 'Perplexity', url: 'https://www.perplexity.ai/', origin: 'https://www.perplexity.ai/*' }
 };
-const AI_ORIGINS = Object.values(AI_PROVIDERS).map(provider => provider.origin);
 
 // Solicitudes esperando permiso. aiPermission.js las retira apenas carga, así no se
 // pierden si el service worker se suspende mientras el usuario decide.
@@ -123,7 +122,8 @@ browser.runtime.onMessage.addListener((message, sender) => {
         return Promise.resolve(payload && {
             payload,
             providerLabel: AI_PROVIDERS[payload.provider].label,
-            origins: AI_ORIGINS
+            // Solo el sitio del asistente elegido: los demás se piden si algún día se usan
+            origins: [AI_PROVIDERS[payload.provider].origin]
         });
     }
 
