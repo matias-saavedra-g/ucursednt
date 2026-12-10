@@ -172,7 +172,7 @@
         "js/browser-polyfill.min.js",
         "js/utilities.js",
         "js/catalog.js",
-        "js/achievementsBoton.js"
+        "js/moduleButtons.js"
       ],
       "run_at": "document_end"
     },
@@ -186,20 +186,6 @@
         "js/catalog.js",
         "js/extensionPages.js",
         "js/achievementsGen.js"
-      ],
-      "run_at": "document_end"
-    },
-    {
-      "matches": [
-        "*://*.u-cursos.cl/usuario/*",
-        "*://*.u-cursos.cl/ucursednt/*",
-        "*://*.u-cursos.cl/logros/*"
-      ],
-      "js": [
-        "js/browser-polyfill.min.js",
-        "js/utilities.js",
-        "js/catalog.js",
-        "js/menuBoton.js"
       ],
       "run_at": "document_end"
     },

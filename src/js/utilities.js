@@ -668,6 +668,48 @@
                 return badge;
             },
 
+            // Botón en la barra de módulos de U-Cursos (ul.modulos), con el mismo marcado que los
+            // nativos: <li class="servicio"><a href><img><span>. Es un enlace real (se puede abrir en
+            // otra pestaña). Si se indica flag, el logro por interacción se guarda antes de navegar.
+            moduleButton: function({ id, href, icon, label, flag, selected = false }) {
+                const menu = document.querySelector('ul.modulos');
+                if (!menu || (id && document.getElementById(id))) return null;
+
+                const item = document.createElement('li');
+                item.className = 'servicio';
+                if (id) item.id = id;
+                if (selected) {
+                    menu.querySelectorAll(':scope > li.servicio.sel').forEach(li => li.classList.remove('sel'));
+                    item.classList.add('sel');
+                }
+
+                const link = document.createElement('a');
+                link.href = href;
+                const img = document.createElement('img');
+                img.alt = '';
+                img.src = icon;
+                const text = document.createElement('span');
+                text.textContent = label;
+                link.append(img, ' ', text);
+
+                if (flag) {
+                    link.addEventListener('click', async (event) => {
+                        const newTab = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+                        if (newTab) {
+                            window.UcursedntUtils.Flags.setOnce(flag);
+                            return;
+                        }
+                        // Guardar primero: si se navega antes, la escritura se puede perder
+                        event.preventDefault();
+                        try { await window.UcursedntUtils.Flags.setOnce(flag); } finally { location.href = link.href; }
+                    });
+                }
+
+                item.appendChild(link);
+                menu.appendChild(item);
+                return item;
+            },
+
             // Barra de acciones de la extensión (copiar, CSV…). Usa enlaces y selects nativos de
             // U-Cursos, así toma los colores del tema activo; solo define el espaciado.
             ensureToolbarStyles: function() {
