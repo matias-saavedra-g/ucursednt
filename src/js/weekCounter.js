@@ -273,7 +273,7 @@
             const heatmapCells = document.querySelectorAll('.github table td a.n');
             if (heatmapCells.length === 0) {
                 debug("No heatmap cells found. Setting 'Off'.");
-                updateWeekDisplay(weekSpan, "Off (Receso/Feriado)");
+                updateWeekDisplay(weekSpan, "Sin clases (receso o feriado)");
                 return;
             }
 
@@ -291,7 +291,7 @@
 
             if (rawClassDates.length === 0) {
                 debug("No valid class dates found in heatmap. Setting 'Off'.");
-                updateWeekDisplay(weekSpan, "Off (Receso/Feriado)");
+                updateWeekDisplay(weekSpan, "Sin clases (receso o feriado)");
                 return;
             }
 
@@ -314,7 +314,7 @@
 
         if (class_weeks.length === 0) {
             debug("class_weeks array is empty. Setting 'Off'.");
-            updateWeekDisplay(weekSpan, "Off (Receso/Feriado)");
+            updateWeekDisplay(weekSpan, "Sin clases (receso o feriado)");
             return;
         }
 
@@ -325,40 +325,17 @@
         if (bloques.length > 0) {
             let matchLog = [];
             
+            // Un bloque cuenta como clase si enlaza a un curso, trae una etiqueta o detalle, o su
+            // texto (no el HTML: ahí "class" aparece siempre) menciona un tipo de actividad.
+            const ACTIVITY_WORDS = /\b(control|evaluaci[oó]n|evaluation|taller|workshop|c[aá]tedra|lecture|auxiliar|ta session|ayudant[ií]a|laboratorio|lab|ejercicios?|exercises?|pr[aá]ctic[oa]s?|practical|clases?|class(es)?|ex[aá]men(es)?|exams?|tests?)\b/i;
             const hasValidClass = Array.from(bloques).some((bloque, index) => {
-                const html = UcursedntUtils.DOM.getHTML(bloque).toLowerCase();
-                const text = (bloque.innerText || '').toLowerCase().replace(/\n/g, ' ');
+                const text = (bloque.textContent || '').toLowerCase().replace(/\s+/g, ' ');
                 
-                const hasCourseLink = bloque.querySelector('a[href*="/20"], a[href*="/1/"], a[href*="/2/"]') !== null ||
-                                      /\/(\d{4})\/([12])\//.test(html);
+                const hasCourseLink = Array.from(bloque.querySelectorAll('a[href]'))
+                    .some(link => /\/\d{4}\/[12]\//.test(link.getAttribute('href')));
                 const hasPillOrDetail = bloque.querySelector('.pill, .detalle') !== null;
                 
-                const isMatch = hasCourseLink ||
-                                hasPillOrDetail ||
-                                html.includes('control') || 
-                                html.includes('evaluación') || 
-                                html.includes('evaluacion') || 
-                                html.includes('evaluation') || 
-                                html.includes('taller') || 
-                                html.includes('workshop') || 
-                                html.includes('cátedra') || 
-                                html.includes('catedra') || 
-                                html.includes('lecture') || 
-                                html.includes('auxiliar') || 
-                                html.includes('ta session') || 
-                                html.includes('ayudant') || 
-                                html.includes('laboratorio') || 
-                                html.includes('lab') || 
-                                html.includes('ejercicio') || 
-                                html.includes('exercise') || 
-                                html.includes('práctico') || 
-                                html.includes('practico') || 
-                                html.includes('practical') || 
-                                html.includes('clase') || 
-                                html.includes('class') || 
-                                html.includes('examen') || 
-                                html.includes('exam') || 
-                                html.includes('test');
+                const isMatch = hasCourseLink || hasPillOrDetail || ACTIVITY_WORDS.test(text);
                 
                 matchLog.push(`Block [${index}]: Match=${isMatch} | Text="${text.substring(0, 50)}..."`);
                 return isMatch;
@@ -401,12 +378,12 @@
 
         let text = "";
         if (total_weeks < 1) {
-            text = "Pre-semestre";
+            text = "Antes del semestre";
         } else if (!is_class_week) {
-            text = "Off (Receso/Feriado)";
+            text = "Sin clases (receso o feriado)";
         } else if (calculatedWeekNumber > 18 || calculatedWeekNumber < 1) {
             // Guard against impossible semester week numbers (> 18)
-            text = "Off (Receso/Feriado)";
+            text = "Sin clases (receso o feriado)";
         } else {
             text = `${calculatedWeekNumber}`;
         }
