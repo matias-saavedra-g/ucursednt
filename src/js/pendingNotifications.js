@@ -67,8 +67,7 @@
     }
 
     // Main function to count and notify about pending notifications
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && settings.features.pendingNotifications) {
+    if (await UcursedntUtils.Settings.isEnabled('pendingNotifications')) {
         const currentUrl = /https:\/\/www\.u-cursos\.cl\/+/;
         
         // If we're on the main u-cursos page, count and store locally (no background fetch)

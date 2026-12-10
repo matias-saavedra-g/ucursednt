@@ -77,8 +77,7 @@
         });
     }
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && settings.features.pendingTasks) {
+    if (await UcursedntUtils.Settings.isEnabled('pendingTasks')) {
         // URL pattern for tasks page (user ID format only)
         const tasksUrlPattern = /https:\/\/www\.u-cursos\.cl\/usuario\/[a-f0-9]+\/tareas_usuario/;
         

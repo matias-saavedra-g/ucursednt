@@ -207,11 +207,7 @@
     // Main execution with error handling
     try {
         // Verificar si la configuración de collapsableMenus está activada
-        const settings = await UcursedntUtils.Storage.get("settings");
-        if (settings) {
-            const collapsableMenusConfig = settings.features.collapsableMenus;
-            if (!collapsableMenusConfig) {return}
-        }
+        if (!await UcursedntUtils.Settings.isEnabled('collapsableMenus')) return;
 
         // Call the functions
         makeCollapsable();

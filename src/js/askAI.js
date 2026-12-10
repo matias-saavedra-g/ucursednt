@@ -8,8 +8,7 @@
     if (window.askAILoaded) return;
     window.askAILoaded = true;
 
-    const settings = await UcursedntUtils.Storage.get('settings');
-    if (settings && settings.features && settings.features.aiChatPopup === false) return;
+    if (!await UcursedntUtils.Settings.isEnabled('aiChatPopup')) return;
 
     const AI = UcursedntUtils.AI;
     const MAX_CONTEXT_CHARS = 6000;

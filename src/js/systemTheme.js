@@ -9,10 +9,7 @@
     window.systemThemeLoaded = true;
 
     // Check if the feature is enabled in settings
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && settings.features.systemTheme === false) {
-        return; // Feature is disabled
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('systemTheme')) return;
 
     const STORAGE_KEY = 'systemThemeSettings';
     const RELOAD_GUARD_KEY = 'ucursedntSystemThemeAttempt';

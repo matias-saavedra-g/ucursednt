@@ -2,11 +2,7 @@
 
 (async function() {
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings) {
-        const popupGradingConfig = settings.features.popupGrading;
-        if (!popupGradingConfig) {return}
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('popupGrading')) return;
 
     // Obtener todos los elementos <a> que contienen enlace a historial de evaluación
     var elem = document.querySelectorAll('a[href*="historial?id_evaluacion="]');

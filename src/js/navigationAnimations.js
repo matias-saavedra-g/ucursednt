@@ -93,11 +93,7 @@
     // Main execution with error handling
     try {
         // Check if navigationAnimations feature is enabled
-        const settings = await UcursedntUtils.Storage.get("settings");
-        if (settings && settings.features && settings.features.navigationAnimations === false) {
-            console.log('Navigation animations feature is disabled');
-            return;
-        }
+        if (!await UcursedntUtils.Settings.isEnabled('navigationAnimations')) return;
 
         // Wait for the navigation to be available
         const checkNavigation = () => {

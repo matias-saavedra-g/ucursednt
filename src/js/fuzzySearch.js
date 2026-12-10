@@ -15,12 +15,7 @@
     // if (!isCoursePage()) return;
 
     // ── 2. Settings check ────────────────────────────────────────────────────
-    if (typeof UcursedntUtils !== 'undefined') {
-        const settings = await UcursedntUtils.Storage.get('settings');
-        if (settings && settings.features && settings.features.fuzzySearch === false) {
-            return; 
-        }
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('fuzzySearch')) return;
 
     // ── 3. Locate Required DOM Elements ──────────────────────────────────────
     const cursoContainer = document.querySelector('.curso');

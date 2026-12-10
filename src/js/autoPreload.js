@@ -7,14 +7,7 @@
     window.autoPreloadLoaded = true;
 
     // ── 1. Settings check ────────────────────────────────────────────────────
-    try {
-        const result = await browser.storage.sync.get(['settings']);
-        if (result.settings && result.settings.features && result.settings.features.autoPreloadPages === false) {
-            return;
-        }
-    } catch (error) {
-        console.error('Error loading autoPreload settings:', error);
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('autoPreloadPages')) return;
 
     // ── 2. Locate Pagination & List Elements ─────────────────────────────────
     const pager = document.querySelector('.paginar');

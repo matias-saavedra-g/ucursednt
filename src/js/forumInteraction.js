@@ -26,14 +26,8 @@
     };
 
     // Check extension settings
-    async function checkSettings() {
-        try {
-            const settings = await UcursedntUtils.Storage.get("settings");
-            return !(settings && settings.features && settings.features.forumInteraction === false);
-        } catch (error) {
-            console.error('Error checking settings:', error);
-            return true; // Default to enabled if error
-        }
+    function checkSettings() {
+        return UcursedntUtils.Settings.isEnabled('forumInteraction');
     }
 
     // .tiempo_rel trae varias versiones de la fecha; la de "excel" es la completa

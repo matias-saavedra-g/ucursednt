@@ -16,10 +16,8 @@
         return;
     }
 
-    const settings = await UcursedntUtils.Storage.get('settings');
-    if (settings && settings.features && settings.features.tareaPrefill === false) {
-        return; // La función está desactivada en las opciones
-    }
+    // Desactivada por defecto (defaultEnabled: false en el catálogo): rellena datos que se envían a la universidad
+    if (!await UcursedntUtils.Settings.isEnabled('tareaPrefill')) return;
 
     // ── 3. Lógica de Autocompletado ──────────────────────────────────────────
     function prefillTareaForm() {

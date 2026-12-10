@@ -9,10 +9,7 @@
         return;
     }
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && settings.features.renameCourses === false) {
-        return; 
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('renameCourses')) return;
 
     // ── 3. Lógica de Reemplazo en el DOM ─────────────────────────────────────
     function replaceCourseName(originalName, newName) {

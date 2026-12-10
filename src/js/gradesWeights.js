@@ -19,10 +19,7 @@
     if (window.gradesWeightsLoaded) return;
     window.gradesWeightsLoaded = true;
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && settings.features.gradesWeights === false) {
-        return; // Feature is disabled
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('gradesWeights')) return;
 
     // Grupos que contienen la nota oficial: se excluyen por defecto para no contarla dos veces
     const EXCLUDED_BY_DEFAULT = /notas?\s+para\s+el\s+acta|final\s+grades/i;

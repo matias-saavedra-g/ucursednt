@@ -425,11 +425,7 @@
 
     // ── Init ─────────────────────────────────────────────────────────────────
     debug("Checking user settings...");
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && settings.features.weekCounter === false) {
-        debug("Extension feature disabled in settings. Exiting.");
-        return; 
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('weekCounter')) return;
 
     await addCounter();
 

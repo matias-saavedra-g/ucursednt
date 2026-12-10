@@ -22,11 +22,7 @@
         return textLines.length > 0 ? textLines.length : 1;
     }
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings) {
-        const muchoTextoConfig = settings.features.muchoTexto;
-        if (!muchoTextoConfig) {return}
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('muchoTexto')) return;
 
     // Add modern CSS styles for Mucho Texto buttons
     function addMuchoTextoStyles() {

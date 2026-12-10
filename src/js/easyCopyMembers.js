@@ -9,8 +9,7 @@
     if (window.easyCopyMembersLoaded) return;
     window.easyCopyMembersLoaded = true;
 
-    const settings = await UcursedntUtils.Storage.get('settings');
-    if (!settings || !settings.features || !settings.features.easyCopyMembers) return;
+    if (!await UcursedntUtils.Settings.isEnabled('easyCopyMembers')) return;
 
     const Export = UcursedntUtils.Export;
 

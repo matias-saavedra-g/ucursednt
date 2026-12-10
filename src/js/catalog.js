@@ -97,7 +97,8 @@
           achievement: { name: 'Notificación de Tareas Pendientes', rarity: 'common' } },
         { id: 'pendingNotifications', group: 'tasks', service: 'novedades', name: 'Notificaciones pendientes', description: 'Cuenta las novedades no leídas en cada sección.',
           achievement: { name: 'Notificación de Pendientes', rarity: 'common' } },
-        { id: 'tareaPrefill', group: 'tasks', service: 'tareas', name: 'Autocompletar tareas', description: 'Rellena el tiempo invertido y un comentario al entregar una tarea.' },
+        // Desactivada por defecto: completa datos que se envían a la universidad
+        { id: 'tareaPrefill', group: 'tasks', service: 'tareas', name: 'Autocompletar tareas', description: 'Rellena el tiempo invertido y un comentario al entregar una tarea.', defaultEnabled: false },
         { id: 'taskSubmissionSound', group: 'tasks', icon: 'music', name: 'Sonido de entrega de tareas', description: 'Reproduce un sonido de recompensa al entregar una tarea.',
           achievement: { name: 'Sonido de Entrega de Tareas', rarity: 'epic' } },
 

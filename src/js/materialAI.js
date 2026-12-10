@@ -8,8 +8,7 @@
     if (window.materialAILoaded) return;
     window.materialAILoaded = true;
 
-    const settings = await UcursedntUtils.Storage.get('settings');
-    if (settings && settings.features && settings.features.materialAI === false) return;
+    if (!await UcursedntUtils.Settings.isEnabled('materialAI')) return;
 
     const SELECTORS = {
         listRow: '#materiales tr[data-id]',

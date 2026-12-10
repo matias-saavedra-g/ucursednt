@@ -2,7 +2,7 @@
     // Check if the page URL matches the PDF viewer pattern
     const pdfViewerURL = /https:\/\/www\.u-cursos\.cl\/\w+\/\d+\/\d+\/\w+\/\d+\/material_docente\/detalle\?id=\d+/;
 
-    if (pdfViewerURL.test(window.location.href)) {
+    if (pdfViewerURL.test(window.location.href) && await UcursedntUtils.Settings.isEnabled('resizePreviewPDF')) {
         // Target the <object> element that contains the PDF
         let pdfContainer = document.querySelector("#body > div.streaming.no-movil > div");
 

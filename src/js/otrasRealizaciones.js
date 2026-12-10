@@ -1,10 +1,6 @@
 (async function() {
 
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings) {
-        const otrasRealizacionesConfig = settings.features.otrasRealizaciones;
-        if (!otrasRealizacionesConfig) {return}
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('otrasRealizaciones')) return;
 
     // Verificar si estamos en la URL del curso
     const currentUrl = window.location.href;

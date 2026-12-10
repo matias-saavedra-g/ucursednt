@@ -11,8 +11,7 @@
     if (window.easyCopyGradesLoaded) return;
     window.easyCopyGradesLoaded = true;
 
-    const settings = await UcursedntUtils.Storage.get('settings');
-    if (!settings || !settings.features || !settings.features.easyCopyGrades) return;
+    if (!await UcursedntUtils.Settings.isEnabled('easyCopyGrades')) return;
 
     const Export = UcursedntUtils.Export;
     const TOOLBAR_ID = 'ucd-grades-copy';

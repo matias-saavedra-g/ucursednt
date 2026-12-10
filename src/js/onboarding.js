@@ -97,9 +97,8 @@
     }
 
     async function enabledTasks() {
-        const settings = await Utils.Storage.get('settings');
-        const features = (settings && settings.features) || {};
-        return TASKS.filter(task => !task.feature || features[task.feature] !== false);
+        const features = await Utils.Settings.ready();
+        return TASKS.filter(task => !task.feature || Utils.Settings.isEnabledIn(features, task.feature));
     }
 
     function compareVersions(a, b) {
@@ -614,8 +613,7 @@
         if (state.tour === 'new') return showDialog('welcome', state);
 
         if (compareVersions(state.seenVersion, VERSION) < 0) {
-            const settings = await Utils.Storage.get('settings');
-            if (settings && settings.features && settings.features.whatsNew === false) {
+            if (!await Utils.Settings.isEnabled('whatsNew')) {
                 await saveState({ seenVersion: VERSION });
                 return;
             }

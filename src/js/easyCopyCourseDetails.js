@@ -66,11 +66,7 @@
     }
     
     // Verificar si la configuración de easyCopyCourseDetails está activada
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings) {
-        const easyCopyCourseDetailsConfig = settings.features.easyCopyCourseDetails;
-        if (!easyCopyCourseDetailsConfig) {return}
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('easyCopyCourseDetails')) return;
 
     // Ejecutar la función para añadir los botones
     añadirBotones();

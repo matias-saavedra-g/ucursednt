@@ -12,10 +12,7 @@
     }
 
     // Check if the feature is enabled in settings
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && !settings.features.taskSubmissionSound) {
-        return; // Feature is disabled
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('taskSubmissionSound')) return;
 
     // Play audio from a YouTube video using a hidden iframe
     function playYouTubeAudio(videoId) {

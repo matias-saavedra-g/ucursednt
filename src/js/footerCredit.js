@@ -4,10 +4,7 @@
 (async function() {
 
     // Check if the feature is enabled in settings
-    const settings = await UcursedntUtils.Storage.get("settings");
-    if (settings && settings.features && !settings.features.footerCredit) {
-        return; // Feature is disabled
-    }
+    if (!await UcursedntUtils.Settings.isEnabled('footerCredit')) return;
 
     // Function to add the footer credit
     function addFooterCredit() {

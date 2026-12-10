@@ -13,8 +13,7 @@
 
     // ── Settings check ────────────────────────────────────────────────────────
 
-    const settings = await UcursedntUtils.Storage.get('settings');
-    if (settings && settings.features && settings.features.forumDownload === false) return;
+    if (!await UcursedntUtils.Settings.isEnabled('forumDownload')) return;
 
     // ── URL helpers ───────────────────────────────────────────────────────────
 
