@@ -137,6 +137,69 @@
             }
         },
 
+        // ── 3b. Funciones activas ────────────────────────────────────────────
+        // Única regla para saber si una función está activa: lo que diga settings.features[id]
+        // si es booleano; si no (nunca se abrió la configuración, o la función es posterior a
+        // la última visita), el valor por defecto del catálogo (defaultEnabled, activa salvo que
+        // diga false). El almacenamiento se lee una sola vez por página y se comparte entre todos
+        // los scripts. Requiere catalog.js cargado antes de llamar a isEnabled.
+        Settings: {
+            KEY: 'settings',
+            _ready: null,
+
+            // Promise<{ [id]: boolean }> con lo guardado (puede estar vacío)
+            ready: function() {
+                const Settings = window.UcursedntUtils.Settings;
+                if (!Settings._ready) {
+                    Settings._ready = window.UcursedntUtils.Storage.get(Settings.KEY).then(stored =>
+                        stored && stored.features && typeof stored.features === 'object' ? stored.features : {}
+                    );
+                }
+                return Settings._ready;
+            },
+
+            // Versión síncrona sobre un objeto features ya leído
+            isEnabledIn: function(features, id) {
+                const value = features ? features[id] : undefined;
+                if (typeof value === 'boolean') return value;
+                const Catalog = window.UcursedntCatalog;
+                const entry = Catalog && Catalog.findFeature ? Catalog.findFeature(id) : null;
+                return !entry || entry.defaultEnabled !== false;
+            },
+
+            isEnabled: async function(id) {
+                const Settings = window.UcursedntUtils.Settings;
+                return Settings.isEnabledIn(await Settings.ready(), id);
+            },
+
+            // Avisa cuando cambia la configuración (p. ej. desde /ucursednt/ en otra pestaña)
+            onChange: function(listener) {
+                browser.storage.onChanged.addListener((changes, area) => {
+                    if (area !== 'sync' || !changes.settings) return;
+                    const next = changes.settings.newValue;
+                    const features = next && next.features && typeof next.features === 'object' ? next.features : {};
+                    window.UcursedntUtils.Settings._ready = Promise.resolve(features);
+                    listener(features);
+                });
+            }
+        },
+
+        // ── 3c. Flags de "primera vez" (logros por interacción) ─────────────
+        // Escribe key = true solo si todavía no está en true, para no gastar la cuota de
+        // escritura de storage.sync. Devuelve true si esta llamada lo marcó.
+        Flags: {
+            _set: {},
+
+            setOnce: async function(key) {
+                const Flags = window.UcursedntUtils.Flags;
+                if (Flags._set[key]) return false;
+                Flags._set[key] = true;
+                if (await window.UcursedntUtils.Storage.get(key) === true) return false;
+                await window.UcursedntUtils.Storage.set(key, true);
+                return true;
+            }
+        },
+
         // ── 4. U-Cursos Specific Utilities ───────────────────────────────────
         Ucursos: {
             isForumPage: function(url = window.location.pathname) {
@@ -152,6 +215,58 @@
                     .map(node => node.nodeValue)
                     .join('')
                     .trim();
+            },
+
+            // Partes de una URL de U-Cursos. kind: 'course' (/<inst>/<año>/<semestre>/<código>/<sección>/…),
+            // 'community' (lo mismo con semestre 0), 'user' (/usuario/<hash>/…), 'extension'
+            // (/ucursednt/ y /logros/, páginas propias de la extensión) u 'other'.
+            parseUrl: function(loc = window.location) {
+                const parts = String(loc.pathname || '/').split('/').filter(Boolean);
+                const result = { kind: 'other', parts };
+                if (parts[0] === 'usuario' && parts[1]) {
+                    return Object.assign(result, { kind: 'user', userHash: parts[1], module: parts[2] || null, rest: parts.slice(3) });
+                }
+                if (parts[0] === 'ucursednt' || parts[0] === 'logros') {
+                    return Object.assign(result, { kind: 'extension', module: parts[0] });
+                }
+                if (parts.length >= 5 && /^\d{4}$/.test(parts[1]) && /^\d+$/.test(parts[2])) {
+                    return Object.assign(result, {
+                        kind: parts[2] === '0' ? 'community' : 'course',
+                        campus: parts[0],
+                        year: Number(parts[1]),
+                        semester: Number(parts[2]),
+                        code: parts[3],
+                        section: parts[4],
+                        module: parts[5] || null,
+                        rest: parts.slice(6),
+                        coursePath: parts.slice(0, 5).join('/')
+                    });
+                }
+                return result;
+            },
+
+            // Página de un curso o de una comunidad (tiene su propio .curso h1 con el nombre)
+            isCoursePage: function(loc = window.location) {
+                const kind = window.UcursedntUtils.Ucursos.parseUrl(loc).kind;
+                return kind === 'course' || kind === 'community';
+            },
+
+            // Hash del usuario con sesión iniciada (el widget del perfil trae la clase "usuario.<hash>")
+            userHash: function() {
+                const widget = document.querySelector('#widget_perfil');
+                const cls = widget ? Array.from(widget.classList).find(c => c.startsWith('usuario.')) : null;
+                return cls ? cls.slice('usuario.'.length) : null;
+            },
+
+            isLoggedIn: function() {
+                return !!document.body && document.body.classList.contains('logeado');
+            },
+
+            // Tabla de notas del alumno (la comparten la copia de notas y el ponderador)
+            findGradesTable: function() {
+                return Array.from(document.querySelectorAll('#body table')).find(table =>
+                    table.querySelector('thead th') && table.querySelector('tr.separador, tbody tr td h1')
+                ) || null;
             },
 
             getTasksUrl: function(campus, year, semester, courseId, courseSubId) {
@@ -381,6 +496,15 @@
 
         // ── 8. Toasts (estilo notificación de Steam) ────────────────────────
         UI: {
+            // Inserta (una sola vez) un <style id="…"> en el <head>
+            injectStyles: function(id, css) {
+                if (document.getElementById(id)) return;
+                const style = document.createElement('style');
+                style.id = id;
+                style.textContent = css;
+                (document.head || document.documentElement).appendChild(style);
+            },
+
             // Barra de acciones de la extensión (copiar, CSV…). Usa enlaces y selects nativos de
             // U-Cursos, así toma los colores del tema activo; solo define el espaciado.
             ensureToolbarStyles: function() {

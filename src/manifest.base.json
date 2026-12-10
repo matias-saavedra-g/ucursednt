@@ -27,6 +27,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/userDataCapture.js",
         "js/otrasRealizaciones.js"
       ]
@@ -38,6 +39,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/navigationAnimations.js"
       ],
       "run_at": "document_idle"
@@ -49,6 +51,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/easyCopyGrades.js"
       ],
       "run_at": "document_end"
@@ -60,6 +63,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/gradesWeights.js"
       ],
       "run_at": "document_end"
@@ -72,6 +76,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/easyCopyMembers.js"
       ],
       "run_at": "document_end"
@@ -84,6 +89,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/weekCounter.js"
       ],
       "run_at": "document_end"
@@ -95,6 +101,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/popupGrading.js"
       ],
       "run_at": "document_end"
@@ -106,6 +113,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/resizePreviewPDF.js"
       ],
       "run_at": "document_end"
@@ -118,6 +126,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/materialAI.js"
       ],
       "run_at": "document_end"
@@ -132,6 +141,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/muchoTexto.js"
       ],
       "run_at": "document_end"
@@ -146,6 +156,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/forumInteraction.js",
         "js/forumDownload.js"
       ],
@@ -160,6 +171,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/achievementsBoton.js"
       ],
       "run_at": "document_end"
@@ -186,6 +198,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/menuBoton.js"
       ],
       "run_at": "document_end"
@@ -222,6 +235,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/pendingTasks.js"
       ],
       "run_at": "document_end"
@@ -233,6 +247,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/easyCopyCourseDetails.js"
       ],
       "run_at": "document_end"
@@ -244,6 +259,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/renameCourses.js"
       ],
       "run_at": "document_end"
@@ -255,6 +271,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/easterEgg.js"
       ],
       "run_at": "document_end"
@@ -266,6 +283,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/pendingNotifications.js"
       ],
       "run_at": "document_end"
@@ -277,6 +295,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/collapsableMenus.js"
       ],
       "run_at": "document_end"
@@ -288,6 +307,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/taskSubmissionSound.js"
       ],
       "run_at": "document_end"
@@ -299,6 +319,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/tareaPrefill.js"
       ],
       "run_at": "document_end"
@@ -310,6 +331,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/askAI.js"
       ],
       "run_at": "document_end"
@@ -321,6 +343,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/footerCredit.js"
       ],
       "run_at": "document_end"
@@ -332,6 +355,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/systemTheme.js"
       ],
       "run_at": "document_end"
@@ -343,6 +367,7 @@
       "js": [
         "js/browser-polyfill.min.js",
         "js/utilities.js",
+        "js/catalog.js",
         "js/fuzzySearchHelper.js",
         "js/fuzzySearch.js",
         "js/autoPreload.js"

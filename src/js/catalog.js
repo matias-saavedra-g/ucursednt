@@ -196,6 +196,10 @@
         legendary: { label: 'Legendario', color: '#d39a1c' }
     };
 
+    function findFeature(id) {
+        return FEATURES.find(feature => feature.id === id) || null;
+    }
+
     function isFeatureEnabled(features, feature) {
         const value = features ? features[feature.id] : undefined;
         if (typeof value === 'boolean') return value;
@@ -257,6 +261,7 @@
         RARITIES,
         icon,
         entryIcon,
+        findFeature,
         isFeatureEnabled,
         defaultFeatureSettings,
         featureAchievements,

@@ -31,11 +31,7 @@
     const EPS = 1e-9;
 
     // ── Lectura de la tabla ─────────────────────────────────────────────────
-    function findGradesTable() {
-        return Array.from(document.querySelectorAll('#body table')).find(table =>
-            table.querySelector('thead th') && table.querySelector('tr.separador, tbody tr td h1')
-        ) || null;
-    }
+    const findGradesTable = () => UcursedntUtils.Ucursos.findGradesTable();
 
     function parseGrade(text) {
         const clean = (text || '').trim().replace(',', '.').replace('%', '');

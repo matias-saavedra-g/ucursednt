@@ -17,11 +17,7 @@
     const Export = UcursedntUtils.Export;
     const TOOLBAR_ID = 'ucd-grades-copy';
 
-    function findGradesTable() {
-        return Array.from(document.querySelectorAll('#body table')).find(table =>
-            table.querySelector('thead th') && table.querySelector('tr.separador, tbody tr td h1')
-        ) || null;
-    }
+    const findGradesTable = () => UcursedntUtils.Ucursos.findGradesTable();
 
     function textOf(element, removeSelector) {
         if (!element) return '';
