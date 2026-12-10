@@ -1,95 +1,46 @@
+// pendingTasks.js - Insignia con el número de tareas pendientes en el módulo "Mis Tareas".
+// Se cuenta en la página de Mis Tareas (tareas "En Plazo") y se guarda en storage.local
+// (pendingTasksCount) para mostrarlo en las demás páginas.
+
 (async function() {
-    // Function to count pending tasks (used when on the tasks page)
+    'use strict';
+
+    if (window.pendingTasksLoaded) return;
+    window.pendingTasksLoaded = true;
+
+    if (!await UcursedntUtils.Settings.isEnabled('pendingTasks')) return;
+
+    const STORAGE_KEY = 'pendingTasksCount';
+
     function countPendingTasks() {
-        const pendingTasks = document.querySelectorAll("tbody > tr > td.rel > h1");
-        let count = 0;
-        pendingTasks.forEach(task => {
-            const text = task.innerText.trim();
-            if (text === "En Plazo" || text === "On time") {
-                count++;
-            }
-        });
-        console.log('Content: Found', count, 'pending tasks on page');
-        return count;
+        return Array.from(document.querySelectorAll('tbody > tr > td.rel > h1'))
+            .filter(status => ['En Plazo', 'On time'].includes(status.textContent.trim()))
+            .length;
     }
 
-    // Function to notify about pending tasks
-    async function notifyPendingTasks(count) {
-        const navigationItem = document.querySelector("#navigation-wrapper > ul > li.servicio_tareas_usuario");
-        if (!navigationItem) return;
-
-        // Ensure parent has position: relative for absolute positioning context
-        if (!navigationItem.style.position || navigationItem.style.position === 'static') {
-            navigationItem.style.position = 'relative';
+    const page = UcursedntUtils.Ucursos.parseUrl();
+    if (page.kind === 'user' && page.module === 'tareas_usuario') {
+        const count = countPendingTasks();
+        if (await UcursedntUtils.Storage.local.getMigrated(STORAGE_KEY) !== count) {
+            await UcursedntUtils.Storage.local.set(STORAGE_KEY, count);
         }
-
-        let notificationElement = navigationItem.querySelector("#pending-tasks-notification");
-        if (count > 0) {
-            if (!notificationElement) {
-                notificationElement = document.createElement("div");
-                notificationElement.id = "pending-tasks-notification";
-                notificationElement.style.cssText = `
-                    position: absolute;
-                    top: 0;
-                    right: 0;
-                    width: 20px;
-                    height: 20px;
-                    background-color: red;
-                    border-radius: 50%;
-                    color: white;
-                    text-align: center;
-                    font-size: 12px;
-                    line-height: 20px;
-                    overflow: hidden;
-                    white-space: nowrap;
-                    text-overflow: ellipsis;
-                `;
-                if (count > 99) {notificationElement.style.cssText = `
-                    position: absolute;
-                    top: 0;
-                    right: 0;
-                    width: 20px;
-                    height: 20px;
-                    background-color: red;
-                    border-radius: 50%;
-                    color: white;
-                    text-align: center;
-                    font-size: 8px;
-                    line-height: 20px;
-                    overflow: hidden;
-                    white-space: nowrap;
-                    text-overflow: ellipsis;
-                    `};
-                navigationItem.appendChild(notificationElement);
-            }
-            notificationElement.textContent = count;
-        } else if (notificationElement) {
-            notificationElement.remove();
-        }
-
-        // Logro por interacción: primer hover
-        navigationItem.addEventListener('mouseover', () => UcursedntUtils.Flags.setOnce("pendingTasksFirstHover"));
     }
 
-    if (await UcursedntUtils.Settings.isEnabled('pendingTasks')) {
-        // URL pattern for tasks page (user ID format only)
-        const tasksUrlPattern = /https:\/\/www\.u-cursos\.cl\/usuario\/[a-f0-9]+\/tareas_usuario/;
-        
-        // Check if we're on the tasks page
-        const isOnTasksPage = tasksUrlPattern.test(window.location.href);
-        
-        // If we're on the tasks page, count and store locally (no background fetch)
-        if (isOnTasksPage) {
-            console.log('On tasks page, counting local tasks');
-            const pendingCount = countPendingTasks();
-            // Contador en storage.local, y solo se escribe si cambió
-            if (await UcursedntUtils.Storage.local.getMigrated("pendingTasksCount") !== pendingCount) {
-                await UcursedntUtils.Storage.local.set("pendingTasksCount", pendingCount);
-            }
-        }
-        
-        // Always display current stored count
-        const pendingTasksCount = await UcursedntUtils.Storage.local.getMigrated("pendingTasksCount");
-        await notifyPendingTasks(pendingTasksCount || 0);
-    }
+    const item = document.querySelector('#navigation-wrapper > ul > li.servicio_tareas_usuario');
+    if (!item) return;
+
+    UcursedntUtils.UI.injectStyles('ucd-pending-tasks-styles', `
+        #navigation-wrapper > ul > li.servicio_tareas_usuario.ucd-has-badge { position: relative; }
+        #navigation-wrapper > ul > li.servicio_tareas_usuario > .ucd-badge { position: absolute; top: 0; right: 0; }
+    `);
+
+    const count = await UcursedntUtils.Storage.local.getMigrated(STORAGE_KEY) || 0;
+    item.classList.add('ucd-has-badge');
+    const badge = UcursedntUtils.UI.badge(item, count, {
+        title: count === 1 ? '1 tarea pendiente' : `${count} tareas pendientes`
+    });
+    if (badge) badge.id = 'pending-tasks-notification';
+
+    // Logro por interacción: primer hover sobre el módulo
+    item.addEventListener('mouseover', () => UcursedntUtils.Flags.setOnce('pendingTasksFirstHover'), { once: true });
 })();
