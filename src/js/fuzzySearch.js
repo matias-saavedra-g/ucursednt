@@ -24,35 +24,30 @@
     if (!cursoContainer || !navigationContainer) return;
 
     // ── 4. Inject Styles ─────────────────────────────────────────────────────
-    const style = document.createElement('style');
-    style.textContent = `
+    // El input conserva el estilo nativo del tema (borde y fondo); solo se define el tamaño
+    UcursedntUtils.UI.injectStyles('ucd-fuzzy-styles', `
         #ucursednt-fuzzy-form {
-            display: flex;
-            margin-top: 15px;
             position: relative;
+            display: flex;
+            align-items: center;
+            max-width: 32em;
+            margin-top: 15px;
         }
         #ucursednt-fuzzy-form input {
-            width: 69%;
-            padding: 5px 30px 5px 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 13px;
+            flex: 1;
+            min-width: 0;
             box-sizing: border-box;
+            margin: 0;
+            padding-right: 2.2em;
+            font-size: 13px;
         }
-        #ucursednt-fuzzy-form button {
+        #ucursednt-fuzzy-form .ucd-fuzzy-icon {
             position: absolute;
-            right: 31%; /* Adjust based on input width */
-            top: 0;
-            height: 100%;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            color: inherit;
+            right: .7em;
             opacity: .6;
-            padding: 0 10px;
+            pointer-events: none;
         }
-    `;
-    document.head.appendChild(style);
+    `);
 
     // ── 5. Build the UI ──────────────────────────────────────────────────────
     const form = document.createElement('form');
@@ -66,17 +61,18 @@
     input.type = 'text';
     input.name = 'fuzzy_q';
     input.id = '__fuzzy_q';
-    input.placeholder = 'Fuzzy search...';
-    input.title = 'Búsqueda rápida';
+    input.placeholder = 'Filtrar…';
+    input.title = 'Filtra al instante el menú y los listados de esta página';
+    input.setAttribute('aria-label', 'Filtrar el menú y los listados de esta página');
+    input.autocomplete = 'off';
 
-    const button = document.createElement('button');
-    button.type = 'submit';
-    UcursedntUtils.DOM.safeSetHTML(button, '<i class="fa fa-search"></i>'); 
+    const icon = document.createElement('i');
+    icon.className = 'fa-regular fa-magnifying-glass ucd-fuzzy-icon';
+    icon.setAttribute('aria-hidden', 'true');
 
     form.appendChild(input);
-    form.appendChild(button);
+    form.appendChild(icon);
     navigationContainer.insertBefore(form, navigationContainer.firstChild);
-    console.log('Fuzzy Search UI injected successfully.');
 
     // ── 6. Debounce Helper ───────────────────────────────────────────────────
     // Limits how often the search runs to prevent freezing during fast typing
