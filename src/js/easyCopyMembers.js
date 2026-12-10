@@ -147,11 +147,12 @@
             box.className = 'ucd-members-role-copy';
             const copyRole = (separator) => async (event) => {
                 event.preventDefault();
+                // currentTarget vale null después del primer await: leerlo antes
+                const icon = event.currentTarget.querySelector('i');
                 const fresh = readMembers(table).find(r => r.cell === role.cell);
                 const names = (fresh ? fresh.members : role.members).map(m => m.name);
-                await UcursedntUtils.DOM.copyToClipboard(names.join(separator));
+                if (!await UcursedntUtils.DOM.copyToClipboard(names.join(separator))) return;
                 await markUsed();
-                const icon = event.currentTarget.querySelector('i');
                 const original = icon.className;
                 icon.className = 'fa-regular fa-check';
                 setTimeout(() => { icon.className = original; }, 1500);
