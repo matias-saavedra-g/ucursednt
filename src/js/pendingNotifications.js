@@ -67,11 +67,13 @@
         // If we're on the main u-cursos page, count and store locally (no background fetch)
         if (currentUrl.test(window.location.href)) {
             const pendingCount = countPendingNotifications();
-            await UcursedntUtils.Storage.set("pendingNotificationsCount", pendingCount);
+            if (await UcursedntUtils.Storage.local.getMigrated("pendingNotificationsCount") !== pendingCount) {
+                await UcursedntUtils.Storage.local.set("pendingNotificationsCount", pendingCount);
+            }
         }
         
         // Always display current stored count
-        const pendingNotificationsCount = await UcursedntUtils.Storage.get("pendingNotificationsCount");
+        const pendingNotificationsCount = await UcursedntUtils.Storage.local.getMigrated("pendingNotificationsCount");
         await notifyPending(pendingNotificationsCount || 0);
     }
 })();

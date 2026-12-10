@@ -82,9 +82,9 @@
         return pathParts.includes('o') || /detalle/.test(location.pathname);
     }
 
-    // ── Estado persistente (contadores) ────────────────────────────────────
+    // ── Estado persistente (contadores, en storage.local) ──────────────────
     async function loadState() {
-        const state = await Utils.Storage.get(STATE_KEY);
+        const state = await Utils.Storage.local.getMigrated(STATE_KEY);
         return state && typeof state === 'object' ? state : {};
     }
 
@@ -151,7 +151,7 @@
             const state = await loadState();
             const ids = [];
             events.forEach(event => applyEvent(event, state, ids));
-            await Utils.Storage.set(STATE_KEY, state);
+            await Utils.Storage.local.set(STATE_KEY, state);
             if (ids.length) await Utils.Achievements.unlock(ids);
         });
     }
@@ -258,8 +258,8 @@
             const state = await loadState();
             const before = JSON.stringify(state);
             updateVisitState(state, module, ids);
-            // Solo escribir si algo cambió: storage.sync limita las escrituras por minuto
-            if (JSON.stringify(state) !== before) await Utils.Storage.set(STATE_KEY, state);
+            // Solo escribir si algo cambió
+            if (JSON.stringify(state) !== before) await Utils.Storage.local.set(STATE_KEY, state);
             if (ids.length) await Utils.Achievements.unlock(ids);
         });
         await processQueue();

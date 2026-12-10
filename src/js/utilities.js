@@ -8,6 +8,10 @@
     window.UcursedntUtils = {
         
         // ── 1. Storage Utilities ─────────────────────────────────────────────
+        // Storage.get/set/... usan storage.sync: configuración y datos que el usuario quiere en
+        // todos sus equipos (funciones, logros, nombres de cursos, ponderador...). Storage.local
+        // es para cachés y contadores que no vale la pena sincronizar (ver docs/STORAGE.md).
+        // storage.sync tiene cuotas chicas: 120 escrituras/min, 1800/h, 8 KB por clave, 100 KB.
         Storage: {
             get: async function(key) {
                 // Built-in safety check
@@ -59,6 +63,72 @@
                     await browser.storage.sync.clear();
                 } catch (error) {
                     console.error('Error clearing storage:', error);
+                }
+            },
+
+            local: {
+                get: async function(key) {
+                    if (!window.UcursedntUtils.Browser.isExtensionContextValid()) return null;
+                    try {
+                        const result = await browser.storage.local.get([key]);
+                        return result[key] !== undefined ? result[key] : null;
+                    } catch (error) {
+                        console.error(`Error getting local storage item [${key}]:`, error);
+                        return null;
+                    }
+                },
+
+                // Como get, pero si la clave todavía está en storage.sync (versiones anteriores a
+                // 26.12.1) la mueve a local. background.js migra todo al actualizar; esto cubre
+                // las páginas que alcanzan a leer antes de que termine esa migración.
+                getMigrated: async function(key) {
+                    const local = window.UcursedntUtils.Storage.local;
+                    const value = await local.get(key);
+                    if (value !== null || !window.UcursedntUtils.Browser.isExtensionContextValid()) return value;
+                    try {
+                        const legacy = (await browser.storage.sync.get([key]))[key];
+                        if (legacy === undefined) return null;
+                        await browser.storage.local.set({ [key]: legacy });
+                        await browser.storage.sync.remove([key]);
+                        return legacy;
+                    } catch (error) {
+                        console.error(`Error migrating storage item [${key}]:`, error);
+                        return null;
+                    }
+                },
+
+                set: async function(key, value) {
+                    if (!window.UcursedntUtils.Browser.isExtensionContextValid()) return;
+                    try {
+                        await browser.storage.local.set({ [key]: value });
+                    } catch (error) {
+                        console.error(`Error setting local storage item [${key}]:`, error);
+                    }
+                },
+
+                remove: async function(key) {
+                    try {
+                        await browser.storage.local.remove([key]);
+                    } catch (error) {
+                        console.error(`Error removing local storage item [${key}]:`, error);
+                    }
+                },
+
+                getAll: async function() {
+                    try {
+                        return await browser.storage.local.get(null);
+                    } catch (error) {
+                        console.error('Error getting all local storage items:', error);
+                        return {};
+                    }
+                },
+
+                clear: async function() {
+                    try {
+                        await browser.storage.local.clear();
+                    } catch (error) {
+                        console.error('Error clearing local storage:', error);
+                    }
                 }
             }
         },

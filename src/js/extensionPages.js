@@ -135,6 +135,7 @@
                 display: block; max-width: 38em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
             }
             #ucd-page .ucd-storage-table td:last-child { width: 1%; white-space: nowrap; }
+            #ucd-page .ucd-storage-table td:nth-child(2) { white-space: nowrap; color: var(--ucd-muted); }
             @media (max-width: 768px) {
                 #ucd-page .ucd-feature { grid-template-columns: auto minmax(0, 1fr) auto; }
                 #ucd-page .ucd-feature div.pill { display: none; }

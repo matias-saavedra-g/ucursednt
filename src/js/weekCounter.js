@@ -257,12 +257,13 @@
 
         if (forceRefresh) {
             debug("Forcing cache invalidation for key:", cacheKey);
-            await UcursedntUtils.Storage.remove(cacheKey);
+            await UcursedntUtils.Storage.local.remove(cacheKey);
         }
 
         // 5. Load or Scrape class weeks
         let class_weeks = [];
-        const cachedData = forceRefresh ? null : await UcursedntUtils.Storage.get(cacheKey);
+        // Caché en storage.local (background.js borra las de más de un año)
+        const cachedData = forceRefresh ? null : await UcursedntUtils.Storage.local.getMigrated(cacheKey);
 
         if (cachedData && cachedData.class_weeks && cachedData.class_weeks.length > 0) {
             class_weeks = cachedData.class_weeks.map(t => new Date(t));
@@ -304,7 +305,7 @@
             debug(`Scraped ${class_weeks.length} weeks for current semester. Saving to cache.`);
 
             if (class_weeks.length > 0) {
-                await UcursedntUtils.Storage.set(cacheKey, {
+                await UcursedntUtils.Storage.local.set(cacheKey, {
                     class_weeks: class_weeks.map(d => d.getTime()),
                     savedAt: Date.now()
                 });
@@ -373,7 +374,7 @@
                 
                 if (class_weeks.length < initialLength) {
                     debug("Updating cache with filtered class_weeks array.");
-                    await UcursedntUtils.Storage.set(cacheKey, {
+                    await UcursedntUtils.Storage.local.set(cacheKey, {
                         class_weeks: class_weeks.map(d => d.getTime()),
                         savedAt: Date.now()
                     });

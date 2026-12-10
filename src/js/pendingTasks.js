@@ -82,11 +82,14 @@
         if (isOnTasksPage) {
             console.log('On tasks page, counting local tasks');
             const pendingCount = countPendingTasks();
-            await UcursedntUtils.Storage.set("pendingTasksCount", pendingCount);
+            // Contador en storage.local, y solo se escribe si cambió
+            if (await UcursedntUtils.Storage.local.getMigrated("pendingTasksCount") !== pendingCount) {
+                await UcursedntUtils.Storage.local.set("pendingTasksCount", pendingCount);
+            }
         }
         
         // Always display current stored count
-        const pendingTasksCount = await UcursedntUtils.Storage.get("pendingTasksCount");
+        const pendingTasksCount = await UcursedntUtils.Storage.local.getMigrated("pendingTasksCount");
         await notifyPendingTasks(pendingTasksCount || 0);
     }
 })();

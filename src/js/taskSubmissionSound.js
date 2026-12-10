@@ -30,9 +30,9 @@
 
     // ── Redirect page: play the sound if a submission just happened ───────────
     if (!taskDetailRegex.test(currentUrl)) {
-        const pending = await UcursedntUtils.Storage.get("pendingSubmissionSound");
+        const pending = await UcursedntUtils.Storage.local.getMigrated("pendingSubmissionSound");
         if (pending) {
-            await UcursedntUtils.Storage.set("pendingSubmissionSound", false);
+            await UcursedntUtils.Storage.local.set("pendingSubmissionSound", false);
             const soundSettings = await UcursedntUtils.Storage.get("taskSubmissionSoundSettings");
             const videoId = (soundSettings && soundSettings.videoId) ? soundSettings.videoId : '_Z3ra0CxCE0';
             playYouTubeAudio(videoId);
@@ -70,7 +70,7 @@
 
         button.addEventListener('click', async function() {
             // Store flag so the redirect page plays the sound
-            await UcursedntUtils.Storage.set("pendingSubmissionSound", true);
+            await UcursedntUtils.Storage.local.set("pendingSubmissionSound", true);
 
             // Visual feedback
             const originalTransform = button.style.transform;

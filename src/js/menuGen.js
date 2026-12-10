@@ -278,14 +278,14 @@
         const section = document.createElement('section');
         UcursedntUtils.DOM.safeSetHTML(section, `
             ${Pages.sectionHeading('database', 'Datos guardados')}
-            <p class="ucd-section-intro">La extensión guarda tu configuración, logros y preferencias en el almacenamiento sincronizado del navegador.</p>
+            <p class="ucd-section-intro">Tu configuración, logros y preferencias se guardan en el almacenamiento sincronizado del navegador (llegan a tus otros equipos con la misma cuenta). Los contadores y cachés se guardan solo en este navegador.</p>
             <div class="ucd-actions">
                 <button type="button" class="boton" id="showChromeStorageButton" aria-expanded="false">${icon('eye')} Mostrar datos guardados</button>
                 <button type="button" class="boton wrong" id="clearChromeStorageButton">${icon('trash')} Borrar todos los datos</button>
             </div>
             <div class="ucd-storage-wrap" hidden>
                 <table class="ucd-storage-table">
-                    <thead><tr><th>Clave</th><th>Valor</th><th aria-label="Acciones"></th></tr></thead>
+                    <thead><tr><th>Clave</th><th>Dónde</th><th>Valor</th><th aria-label="Acciones"></th></tr></thead>
                     <tbody></tbody>
                 </table>
             </div>
@@ -296,16 +296,30 @@
         const wrap = section.querySelector('.ucd-storage-wrap');
         const tbody = section.querySelector('tbody');
 
+        const AREAS = {
+            sync: { label: 'Sincronizado', title: 'storage.sync: se sincroniza con tus otros equipos', store: UcursedntUtils.Storage },
+            local: { label: 'Este navegador', title: 'storage.local: solo en este navegador', store: UcursedntUtils.Storage.local }
+        };
+
         async function updateStorageTable() {
             tbody.replaceChildren();
-            const storageItems = await UcursedntUtils.Storage.getAll();
+            const entries = [];
+            for (const [area, info] of Object.entries(AREAS)) {
+                const items = await info.store.getAll();
+                Object.keys(items).forEach(key => entries.push({ area, key, value: items[key] }));
+            }
+            entries.sort((a, b) => a.key.localeCompare(b.key) || a.area.localeCompare(b.area));
 
-            Object.keys(storageItems).sort().forEach(key => {
-                const value = JSON.stringify(storageItems[key]);
+            entries.forEach(({ area, key, value: rawValue }) => {
+                const value = JSON.stringify(rawValue);
                 const row = document.createElement('tr');
 
                 const keyCell = document.createElement('td');
                 keyCell.textContent = key;
+
+                const areaCell = document.createElement('td');
+                areaCell.textContent = AREAS[area].label;
+                areaCell.title = AREAS[area].title;
 
                 const valueCell = document.createElement('td');
                 const code = document.createElement('code');
@@ -322,13 +336,13 @@
                 UcursedntUtils.DOM.safeSetHTML(deleteBtn, icon('trash'));
                 deleteBtn.addEventListener('click', async () => {
                     if (confirm(`¿Borrar "${key}" del almacenamiento de la extensión?`)) {
-                        await UcursedntUtils.Storage.remove(key);
+                        await AREAS[area].store.remove(key);
                         await updateStorageTable();
                     }
                 });
                 actionCell.appendChild(deleteBtn);
 
-                row.append(keyCell, valueCell, actionCell);
+                row.append(keyCell, areaCell, valueCell, actionCell);
                 tbody.appendChild(row);
             });
         }
@@ -348,6 +362,7 @@
             if (!clearConfirmed) return;
 
             await UcursedntUtils.Storage.clear();
+            await UcursedntUtils.Storage.local.clear();
             await initSettings();
             location.reload();
         });

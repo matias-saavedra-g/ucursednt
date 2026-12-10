@@ -153,7 +153,8 @@
         container.addEventListener('mouseleave', resetDock);
     }
 
-    // Save every collapsable state in Chrome Storage
+    // Save every collapsable state in Chrome Storage (storage.sync; solo si cambió)
+    let lastSavedState = null;
     async function saveCollapsableState() {
         const modulos = document.querySelector("#modulos");
         if (!modulos) return;
@@ -164,8 +165,10 @@
             // Save based on CSS classes instead of display style
             state[section.innerText] = content.classList.contains("collapsed") ? "collapsed" : "expanded";
         });
+        const snapshot = JSON.stringify(state);
+        if (snapshot === lastSavedState) return;
+        lastSavedState = snapshot;
         await UcursedntUtils.Storage.set("collapsableState", state);
-        console.log('Saved collapsable state:', state);
     }
 
     // Load every collapsable state from Chrome Storage
@@ -175,8 +178,7 @@
         
         const state = await UcursedntUtils.Storage.get("collapsableState");
         if (!state) return;
-        
-        console.log('Loading collapsable state:', state);
+        lastSavedState = JSON.stringify(state);
         modulos.querySelectorAll("div > h1").forEach(section => {
             const content = section.nextElementSibling;
             const button = section.querySelector("button");

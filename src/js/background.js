@@ -24,10 +24,50 @@ async function cleanupDeprecatedAIData() {
     }
 }
 
+// ── Migración de almacenamiento (26.12.1) ───────────────────────────────────
+// Cachés y contadores pasan de storage.sync (cuotas chicas, se sincroniza entre equipos)
+// a storage.local. Se copian solo si local no tiene ya un valor (una página pudo migrarlos
+// antes con Storage.local.getMigrated) y luego se borran de sync. Ver docs/STORAGE.md.
+const SYNC_TO_LOCAL_KEYS = ['pendingTasksCount', 'pendingNotificationsCount', 'ucursosActivity', 'pendingSubmissionSound'];
+const SYNC_TO_LOCAL_PREFIXES = ['weekCache_'];
+const WEEK_CACHE_MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
+
+async function migrateSyncToLocal() {
+    try {
+        const sync = await browser.storage.sync.get(null);
+        const keys = Object.keys(sync).filter(key =>
+            SYNC_TO_LOCAL_KEYS.includes(key) || SYNC_TO_LOCAL_PREFIXES.some(prefix => key.startsWith(prefix)));
+        if (!keys.length) return;
+        const local = await browser.storage.local.get(keys);
+        const toCopy = {};
+        keys.forEach(key => { if (local[key] === undefined) toCopy[key] = sync[key]; });
+        if (Object.keys(toCopy).length) await browser.storage.local.set(toCopy);
+        await browser.storage.sync.remove(keys);
+    } catch (error) {
+        console.warn('Could not migrate storage to local:', error);
+    }
+}
+
+// Las cachés del contador de semanas se acumulan (una por curso y semestre): borrar las viejas
+async function cleanupOldWeekCaches() {
+    try {
+        const local = await browser.storage.local.get(null);
+        const now = Date.now();
+        const stale = Object.keys(local).filter(key => key.startsWith('weekCache_')
+            && !(local[key] && typeof local[key].savedAt === 'number' && now - local[key].savedAt < WEEK_CACHE_MAX_AGE_MS));
+        if (stale.length) await browser.storage.local.remove(stale);
+    } catch (error) {
+        console.warn('Could not clean old week caches:', error);
+    }
+}
+
 // Handle extension lifecycle
-browser.runtime.onInstalled.addListener((details) => {
-    console.log('U-Cursedn\'t extension installed/updated:', details.reason);
-    if (details.reason === 'update') cleanupDeprecatedAIData();
+browser.runtime.onInstalled.addListener(async (details) => {
+    if (details.reason === 'update') {
+        await cleanupDeprecatedAIData();
+        await migrateSyncToLocal();
+        await cleanupOldWeekCaches();
+    }
     // La bienvenida y el recorrido guiado (onboarding.js) se muestran en U-Cursos
     if (details.reason === 'install') browser.tabs.create({ url: 'https://www.u-cursos.cl/' });
 });
@@ -43,9 +83,35 @@ const AI_PROVIDERS = {
     perplexity: { label: 'Perplexity', url: 'https://www.perplexity.ai/', origin: 'https://www.perplexity.ai/*' }
 };
 
-// Solicitudes esperando permiso. aiPermission.js las retira apenas carga, así no se
-// pierden si el service worker se suspende mientras el usuario decide.
+// Solicitudes esperando permiso. aiPermission.js las retira apenas carga. Se guardan en memoria
+// y, si caben (unos 10 MB), también en storage.session: el service worker de MV3 se detiene tras
+// ~30 s sin actividad y la memoria se pierde, pero storage.session dura toda la sesión del navegador.
 const pendingAttachments = new Map();
+const SESSION_PREFIX = 'ucdPendingAttachment_';
+
+async function savePendingAttachment(token, payload) {
+    pendingAttachments.set(token, payload);
+    try {
+        if (browser.storage.session) await browser.storage.session.set({ [SESSION_PREFIX + token]: payload });
+    } catch (error) {
+        // Archivo demasiado grande para storage.session: queda solo en memoria
+    }
+}
+
+async function takePendingAttachment(token) {
+    const key = SESSION_PREFIX + token;
+    let payload = pendingAttachments.get(token) || null;
+    pendingAttachments.delete(token);
+    try {
+        if (browser.storage.session) {
+            if (!payload) payload = (await browser.storage.session.get(key))[key] || null;
+            await browser.storage.session.remove(key);
+        }
+    } catch (error) {
+        console.warn('Could not read pending attachment:', error);
+    }
+    return payload;
+}
 
 function waitForTabLoad(tabId, origin, timeoutMs = 30000) {
     return new Promise((resolve, reject) => {
@@ -101,7 +167,7 @@ async function handleSendFile(message, sender) {
     }
 
     const token = crypto.randomUUID();
-    pendingAttachments.set(token, payload);
+    await savePendingAttachment(token, payload);
     await browser.tabs.create({
         url: browser.runtime.getURL(`aiPermission.html#${token}`),
         index: sender.tab ? sender.tab.index + 1 : undefined
@@ -117,9 +183,7 @@ browser.runtime.onMessage.addListener((message, sender) => {
     }
 
     if (message.type === 'ucd-ai-pending') {
-        const payload = pendingAttachments.get(message.token) || null;
-        pendingAttachments.delete(message.token);
-        return Promise.resolve(payload && {
+        return takePendingAttachment(message.token).then(payload => payload && {
             payload,
             providerLabel: AI_PROVIDERS[payload.provider].label,
             // Solo el sitio del asistente elegido: los demás se piden si algún día se usan

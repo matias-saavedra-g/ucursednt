@@ -413,11 +413,15 @@
             return typeof stored.target === 'number' ? stored.target : DEFAULT_TARGET;
         }
 
-        // ── Guardado ──
+        // ── Guardado (storage.sync: se sincroniza entre equipos; solo se escribe si cambió) ──
         let saveTimer = null;
+        let lastSaved = JSON.stringify(stored);
         function scheduleSave() {
             clearTimeout(saveTimer);
             saveTimer = setTimeout(async () => {
+                const snapshot = JSON.stringify(stored);
+                if (snapshot === lastSaved) return;
+                lastSaved = snapshot;
                 await UcursedntUtils.Storage.set(storageKey, stored);
                 await UcursedntUtils.Flags.setOnce('gradesWeightsFirstUse');
                 if (lastResult && lastResult.C > EPS) {
