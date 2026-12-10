@@ -379,6 +379,16 @@ a:focus-visible {
     gap: 6px;
 }
 
+.footer-icon {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 .footer-link:hover,
 .credits-link:hover {
     text-decoration: underline;

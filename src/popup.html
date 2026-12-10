@@ -3,45 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>U-Cursedn't</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="css/popup.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <div class="title">
-                <i class="fa-regular fa-graduation-cap header-icon"></i>
-                U-Cursedn't
+    <main class="container">
+        <header class="header">
+            <img src="icons/icon48.png" alt="" class="header-icon" width="32" height="32">
+            <div>
+                <h1 class="title">U-Cursedn't</h1>
+                <p class="subtitle">Extensión para mejorar tu experiencia en U-Cursos</p>
             </div>
-            <div class="subtitle">
-                Extensión para mejorar tu experiencia en U-Cursos
-            </div>
-        </div>
+        </header>
 
-        <div class="buttons">
-            <a href="changelog.html" target="_blank" class="btn">
-                <i class="fa-regular fa-sparkles icon"></i>
-                Ver Changelog
+        <nav class="buttons" aria-label="Accesos">
+            <a href="https://www.u-cursos.cl/ucursednt/" target="_blank" rel="noopener" class="btn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                Configuración
+            </a>
+            <a href="https://www.u-cursos.cl/logros/" target="_blank" rel="noopener" class="btn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.9 3.6M16 6h2.5a2.5 2.5 0 0 1-2.9 3.6"/><path d="M12 13v4M9 21h6M10 17h4v4h-4z"/></svg>
+                Logros
             </a>
             <button type="button" class="btn" id="start-tour">
-                <i class="fa-regular fa-map icon"></i>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5-2 7 2.5 5-2v13l-5 2-7-2.5-5 2z"/><path d="M8.5 4.5v13M15.5 7v13"/></svg>
                 Recorrido guiado
             </button>
-        </div>
+            <a href="changelog.html" target="_blank" class="btn btn-secondary">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
+                Novedades
+            </a>
+        </nav>
 
-        <div class="footer">
+        <footer class="footer">
             <a href="https://github.com/matias-saavedra-g/ucursednt" target="_blank" rel="noopener" class="footer-link">
-                <i class="fa-regular fa-code icon"></i>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8L4.5 12l4 4M15.5 8l4 4-4 4M13.5 5l-3 14"/></svg>
                 Código en GitHub
             </a>
-            <div class="version" id="version-info">
-                <!-- Version will be populated by popup.js -->
-            </div>
-        </div>
-    </div>
+            <div class="version" id="version-info"></div>
+        </footer>
+    </main>
 
     <script src="js/browser-polyfill.min.js"></script>
-<script src="js/popup.js"></script>
+    <script src="js/popup.js"></script>
 </body>
 </html>
