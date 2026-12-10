@@ -576,6 +576,30 @@
                 (document.head || document.documentElement).appendChild(style);
             },
 
+            // Insignia con un número (tareas pendientes, novedades por sección). Usa la clase nativa
+            // .nuevo de U-Cursos (la de los contadores del menú), así toma los colores del tema.
+            // Con count 0 o vacío quita la insignia. Devuelve el elemento o null.
+            badge: function(host, count, { className = '', title = '' } = {}) {
+                window.UcursedntUtils.UI.injectStyles('ucd-badge-styles', `
+                    .nuevo.ucd-badge { display: inline-block; box-sizing: border-box; text-align: center; vertical-align: middle; }
+                    .nuevo.ucd-badge.ucd-badge-many { font-size: .5em; }
+                `);
+                let badge = host.querySelector(':scope > .ucd-badge');
+                if (!count || count <= 0) {
+                    if (badge) badge.remove();
+                    return null;
+                }
+                if (!badge) {
+                    badge = document.createElement('span');
+                    host.appendChild(badge);
+                }
+                badge.className = `nuevo ucd-badge ${className}`.trim();
+                badge.classList.toggle('ucd-badge-many', count > 99);
+                badge.textContent = count > 99 ? '99+' : String(count);
+                if (title) badge.title = title;
+                return badge;
+            },
+
             // Barra de acciones de la extensión (copiar, CSV…). Usa enlaces y selects nativos de
             // U-Cursos, así toma los colores del tema activo; solo define el espaciado.
             ensureToolbarStyles: function() {

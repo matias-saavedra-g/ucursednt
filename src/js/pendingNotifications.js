@@ -1,79 +1,39 @@
+// pendingNotifications.js - Insignia con las novedades no leídas de cada sección del menú lateral.
+// El menú (#modulos) tiene una sección por tipo de canal (Favoritos, Cursos, Comunidades,
+// Instituciones) y U-Cursos ya pone un contador a.nuevo junto a cada canal con novedades. La
+// insignia del encabezado suma los de esa sección, útil sobre todo con la sección colapsada.
+// Se calcula en cada página desde el propio menú: no guarda nada.
+
 (async function() {
-    // This script will iterate over menu elements (modulos) and retrieve the pending notifications and will display them in the menu header
-    function countPendingNotifications() {
-        // Counts the number of pending notifications by iterating over document.querySelectorAll("a.nuevo")
-        // and summing the textContent (converted to number) of each element
-        const count = Array.from(document.querySelectorAll("a.nuevo")).reduce((acc, el) => acc + Number(el.textContent), 0);
-        console.log('Content: Found', count, 'pending notifications on page');
-        return count;
+    'use strict';
+
+    if (window.pendingNotificationsLoaded) return;
+    window.pendingNotificationsLoaded = true;
+
+    if (!await UcursedntUtils.Settings.isEnabled('pendingNotifications')) return;
+
+    const modulos = document.querySelector('#modulos');
+    if (!modulos) return;
+
+    UcursedntUtils.UI.injectStyles('ucd-pending-notifications-styles', `
+        /* U-Cursos oculta .nuevo en los encabezados de las secciones fijas; la insignia propia sí se ve */
+        #modulos > div > h1 > span.nuevo.ucd-section-badge { display: inline-block; position: static; margin: 0 0 0 .5em; }
+    `);
+
+    function sectionCount(section, header) {
+        return Array.from(section.querySelectorAll('a.nuevo'))
+            .filter(link => !header.contains(link))
+            .reduce((sum, link) => sum + (parseInt(link.textContent, 10) || 0), 0);
     }
 
-    async function notifyPending(count) {
-        const modulos = document.querySelector("#modulos");
-        modulos.querySelectorAll("div > h1").forEach(async (section) => {
-            let notificationElement = section.querySelector("#pending-notifications");
-            if (count > 0) {
-                if (!notificationElement) {
-                    notificationElement = document.createElement("div");
-                    notificationElement.id = "pending-notifications";
-                    notificationElement.style.cssText = `
-                        position: absolute;
-                        top: 20px;
-                        right: 20px;
-                        width: 20px;
-                        height: 20px;
-                        background-color: red;
-                        border-radius: 50%;
-                        color: white;
-                        text-align: center;
-                        text-justify: center;
-                        font-size: 12px;
-                        line-height: 20px;
-                        overflow: hidden;
-                        white-space: nowrap;
-                        text-overflow: ellipsis;
-                    `;
-                    if (count > 99) {notificationElement.style.cssText = `
-                        position: absolute;
-                        top: 20px;
-                        right: 20px;
-                        width: 20px;
-                        height: 20px;
-                        background-color: red;
-                        border-radius: 50%;
-                        color: white;
-                        text-align: center;
-                        font-size: 8px;
-                        line-height: 20px;
-                        overflow: hidden;
-                        white-space: nowrap;
-                        text-overflow: ellipsis;
-                        `};
-                    section.appendChild(notificationElement);
-                }
-                notificationElement.textContent = count;
-            } else if (notificationElement) {
-                notificationElement.remove();
-            }
+    modulos.querySelectorAll(':scope > div > h1').forEach(header => {
+        const count = sectionCount(header.parentElement, header);
+        UcursedntUtils.UI.badge(header, count, {
+            className: 'ucd-section-badge',
+            title: count === 1 ? '1 novedad sin leer en esta sección' : `${count} novedades sin leer en esta sección`
         });
-        // Logro por interacción: primer hover
-        modulos.addEventListener('mouseover', () => UcursedntUtils.Flags.setOnce("pendingNotificationsFirstHover"));
-    }
+    });
 
-    // Main function to count and notify about pending notifications
-    if (await UcursedntUtils.Settings.isEnabled('pendingNotifications')) {
-        const currentUrl = /https:\/\/www\.u-cursos\.cl\/+/;
-        
-        // If we're on the main u-cursos page, count and store locally (no background fetch)
-        if (currentUrl.test(window.location.href)) {
-            const pendingCount = countPendingNotifications();
-            if (await UcursedntUtils.Storage.local.getMigrated("pendingNotificationsCount") !== pendingCount) {
-                await UcursedntUtils.Storage.local.set("pendingNotificationsCount", pendingCount);
-            }
-        }
-        
-        // Always display current stored count
-        const pendingNotificationsCount = await UcursedntUtils.Storage.local.getMigrated("pendingNotificationsCount");
-        await notifyPending(pendingNotificationsCount || 0);
-    }
+    // Logro por interacción: primer hover sobre el menú
+    modulos.addEventListener('mouseover', () => UcursedntUtils.Flags.setOnce('pendingNotificationsFirstHover'), { once: true });
 })();
