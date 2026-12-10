@@ -1,4 +1,9 @@
+// achievementsGen.js - Página de logros (/logros/), dibujada dentro de U-Cursos.
 (async function() {
+
+    // Comparte la entrada del manifest con /ucursednt/
+    if (window.UcursedntUtils.Ucursos.parseUrl().module !== 'logros' || window.achievementsGenLoaded) return;
+    window.achievementsGenLoaded = true;
 
     const Pages = window.UcursedntPages;
     const { icon, entryIcon, escapeHTML } = Pages;

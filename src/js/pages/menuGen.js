@@ -1,4 +1,9 @@
+// menuGen.js - Página de configuración de U-Cursedn't (/ucursednt/), dibujada dentro de U-Cursos.
 (async function() {
+
+    // Comparte la entrada del manifest con /logros/
+    if (window.UcursedntUtils.Ucursos.parseUrl().module !== 'ucursednt' || window.menuGenLoaded) return;
+    window.menuGenLoaded = true;
 
     const Pages = window.UcursedntPages;
     const { icon, entryIcon, escapeHTML } = Pages;
