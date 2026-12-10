@@ -55,6 +55,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
   - [Microsoft Edge](#microsoft-edge)
   - [Verificar selectores de U-Cursos](#verificar-selectores-de-u-cursos)
   - [Actualizar las capturas del README](#actualizar-las-capturas-del-readme)
+- [Contribuir](#contribuir)
 
 ---
 
@@ -66,7 +67,8 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 > Archivos: `askAI.js`, `utilities.js` (`UcursedntUtils.AI`)
 
 - **UCursitos:** La mascota flotante abre un panel donde escribes tu pregunta, eliges el asistente y se abre en una pestaña nueva con el texto ya escrito, usando tu propia sesión. No se necesita API key.
-- **Contexto de la página:** Opcionalmente incluye el texto de la página de U-Cursos que estás viendo.
+- **Contexto de la página:** Opcionalmente (casilla desmarcada por defecto) incluye el texto de la página de U-Cursos que estás viendo. Al marcarla se avisa que ese texto viaja en el enlace al asistente.
+- Solo aparece con la sesión iniciada.
 - **Proveedores:** Claude (`claude.ai/new?q=`), ChatGPT (`chatgpt.com/?q=`) y Perplexity reciben el texto en el enlace. Gemini no acepta texto por enlace, así que se copia al portapapeles para pegarlo; lo mismo ocurre con textos muy largos en cualquier proveedor.
 - **Configuración:** Elige el asistente por defecto y las instrucciones que se anteponen a cada envío desde el menú de configuración.
 
@@ -110,11 +112,12 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 > Archivo: `renameCourses.js`
 
 - ¿Nombres de cursos muy largos o poco descriptivos? Ahora puedes renombrarlos para una mejor organización. La extensión recordará tus nombres personalizados.
+- El botón "Renombrar" aparece en las páginas de cada curso; el nombre nuevo se ve en el encabezado, el título de la pestaña y el menú lateral, y "Restaurar nombre" vuelve al original.
 
 #### 🔍 Filtro Rápido en Navegación (Fuzzy Search)
 > Archivos: `fuzzySearchHelper.js`, `fuzzySearch.js`
 
-- **Búsqueda Difusa:** Se añade una barra de filtro de estilo nativo al final del contenedor del curso. Te permite escribir sin importar espacios o caracteres incompletos para buscar instantáneamente entre los elementos de navegación y las listas del historial o foros.
+- **Búsqueda Difusa:** Se añade un campo "Filtrar…" con el estilo nativo de U-Cursos al inicio de la navegación de cada curso. Te permite escribir sin importar espacios o caracteres incompletos para buscar instantáneamente entre los elementos de navegación y las listas del historial o foros.
 
 #### 💥 Secciones Colapsables
 <img src="assets/readme/collapsableMenus.png"/>
@@ -122,7 +125,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 > Archivo: `collapsableMenus.js`
 
 - Organiza tu página de inicio colapsando las secciones que no necesitas ver. La extensión guarda el estado (abierto/cerrado) de cada sección.
-- **Efecto Dock de macOS:** Los elementos dentro de cada sección exhiben un efecto de magnificación al estilo del Dock de macOS al pasar el cursor.
+- Las secciones que crecen después de cargar (por ejemplo, con insignias) ya no quedan recortadas.
 
 #### 🔄 Autocarga de Páginas (Infinite Scroll)
 > Archivo: `autoPreload.js`
@@ -137,7 +140,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - **Funciones IA:** Un menú desplegable nativo junto a "Reply" y "Permalink" permite copiar un post o el hilo completo, o enviarlo a Claude, ChatGPT, Gemini o Perplexity para resumirlo o analizarlo.
 
 #### 🧮 Ponderador y Simulador de Notas
-> Archivo: `gradesWeights.js`
+> Archivos: `gradesWeights.js`, `gradesMath.js`
 
 - Agrega una columna **Peso** a la tabla de notas y un campo **Peso del grupo** en cada grupo de evaluaciones (Casos prácticos, Tareas, Test...).
 - Muestra arriba de la tabla tu **nota final ponderada**, calculada como $\sum_j W_j \sum_i w_{ij}\, g_i$, donde $W_j$ es el peso del grupo $j$ y $w_{ij}$ el peso de la evaluación $i$ dentro de ese grupo.
@@ -164,9 +167,9 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### 🔊 Sonido de Entrega de Tareas
 > Archivo: `taskSubmissionSound.js`
 
-- Recibe una gratificante confirmación sonora cada vez que interactúas con la sección de tareas.
-- Ahora activo en todas las páginas de tareas (not solo en el detalle de entrega).
-- El audio se reproduce mediante un iframe de YouTube embebido.
+- Suena una breve confirmación al entregar una tarea (en la página a la que U-Cursos te lleva después de entregar).
+- Usa un sonido incluido en la extensión; desde la configuración puedes elegir en su lugar el audio de un video de YouTube.
+- Si el navegador bloquea el audio, se muestra un aviso en su lugar. Si la entrega falla, no suena.
 
 #### ✍️ Autocompletar Tareas
 > Archivo: `tareaPrefill.js`
@@ -175,14 +178,14 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
   - Se usa " $(\Delta \text{Días}) \cdot (60 \, \text{min/día}) \cdot [\text{random}(0.8, 1.2)]$ " para el tiempo invertido.
   - Se usa el formato "Se hace entrega de <título de la tarea>".
 - Solo actúa en la vista de detalle de tareas y respeta lo que el usuario ya haya escrito.
-- Se puede activar o desactivar desde el menú de configuración de la extensión.
+- **Desactivada por defecto** (completa datos que se envían a la universidad); se activa desde el menú de configuración de la extensión.
 
 #### ✨ Animaciones de Navegación
 <img src="assets/readme/navigationAnimations.gif"/>
 
 > Archivo: `navigationAnimations.js`
 
-- Añade un efecto de magnificación al estilo del Dock de macOS al menú de navegación principal: los ítems se escalan suavemente al pasar el cursor, dando una experiencia más fluida y moderna.
+- Añade un efecto de magnificación al estilo del Dock de macOS a la barra de módulos y al menú lateral: los ítems se escalan suavemente al pasar el cursor. Se omite si tu sistema pide reducir el movimiento.
 
 #### 🌓 Tema según el Sistema
 > Archivo: `systemTheme.js`
@@ -202,7 +205,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 > Archivos: `pendingTasks.js`, `pendingNotifications.js`
 
-- Muestra insignias con el número de tareas pendientes y notificaciones no leídas directamente en el menú de navegación y en las secciones de la página principal.
+- Muestra una insignia con el número de tareas pendientes en el módulo "Mis Tareas", y en cada sección del menú lateral (Favoritos, Cursos, Comunidades, Instituciones) la suma de sus novedades sin leer.
 
 #### 📆 Contador de Semanas Inteligente
 <img src="assets/readme/weekCounter.png"/>
@@ -228,9 +231,9 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ## 🏆 Sistema de Logros
 <img src="assets/readme/achievementsGen.png"/>
 
-> Archivos: `achievementsGen.js`, `achievementsBoton.js`, `achievementToast.js`, `ucursosActivity.js`, `catalog.js`, `extensionPages.js`
+> Archivos: `achievementsGen.js`, `moduleButtons.js`, `achievementToast.js`, `ucursosActivity.js`, `catalog.js`, `extensionPages.js`
 
-- **Gamificación:** 71 logros en tres familias: 18 por activar funciones de la extensión, 14 por interactuar con ellas y 39 por hacer lo de siempre en U-Cursos.
+- **Gamificación:** 75 logros en tres familias: 18 por activar funciones de la extensión, 18 por interactuar con ellas y 39 por hacer lo de siempre en U-Cursos.
 - **Logros de U-Cursos:** `ucursosActivity.js` detecta acciones típicas de un estudiante de la U. de Chile, agrupadas en cuatro categorías:
   - **Foros:** entrar al foro de un curso o de la facultad, publicar tu primer mensaje (y 10 más), abrir un hilo con 10 o más respuestas, leer un hilo de compraventa ("Vendo mi TI-Nspire") o uno preguntando por las notas.
   - **Ramos, notas y tareas:** revisar las notas 5 veces el mismo día ("F5 a las Notas"), entregar una tarea (o entregarla entre las 23:00 y las 23:59), abrir Mis Tareas sin pendientes, descargar 10 archivos de material, responder una encuesta, revisar asistencias, historial o Clase Virtual.
@@ -258,7 +261,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ## ⚙️ Menú de Configuración
 <img src="assets/readme/menuGen.png"/>
 
-> Archivos: `menuGen.js`, `menuBoton.js`, `extensionPages.js`
+> Archivos: `menuGen.js`, `moduleButtons.js`, `extensionPages.js`
 
 - **Control Total:** Activa o desactiva cualquier funcionalidad de la extensión desde un menú agrupado por categoría, con filtro de búsqueda y el estilo nativo de U-Cursos (sigue el tema claro u oscuro).
 - **Gestión de Datos:** Visualiza y gestiona los datos que la extensión guarda en tu navegador.
@@ -272,12 +275,10 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 > Tutorial en [video](https://www.youtube.com/watch?v=oswjtLwCUqg) (24s).
 
 1. Clonar el repositorio desde GitHub.
-2. Ejecutar la pipeline mediante el script automatizado para empaquetar los archivos fuentes:
+2. Ejecutar el script de compilación (en Windows, antes `$env:PYTHONIOENCODING = 'utf-8'` en PowerShell; ver [CONTRIBUTING.md](CONTRIBUTING.md)):
    ```bash
    python scripts/build.py
-
-```
-
+   ```
 3. Abrir Chrome y navegar a `chrome://extensions/`.
 4. Habilitar el modo desarrollador (Developer Mode) en la esquina superior derecha de la página.
 5. Click en "Load unpacked" (Cargar extensión sin empaquetar), luego seleccionar la carpeta generada **`dist/chrome/`**.
@@ -285,16 +286,13 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ## Firefox
 
 1. Clonar el repositorio desde GitHub.
-2. Ejecutar el script automatizado para estructurar el compilado de Gecko:
-```bash
-python scripts/build.py
-
-```
-
-
+2. Ejecutar el script de compilación:
+   ```bash
+   python scripts/build.py
+   ```
 3. Abrir Firefox y navegar a `about:debugging#/runtime/this-firefox`.
 4. Click en "Load Temporary Add-on..." (Cargar complemento temporal).
-5. Seleccionar el archivo **`dist/firefox/manifest.json`** o directamente el paquete comprimido `.zip` generado en la raíz de `dist/`.
+5. Seleccionar el archivo **`dist/firefox/manifest.json`** (el complemento temporal se quita al cerrar Firefox).
 
 ## Opera
 
@@ -346,4 +344,8 @@ python scripts/screenshot_ucursos.py --only readme --images muchoTexto --url muc
 
 > **Nota sobre el versionado:** U-Cursedn't usa un esquema de versión basado en fecha: **`AA.MM.V`**, donde `AA` es el año (dos dígitos), `MM` el mes, y `V` el número de versión dentro del mes Por ejemplo, `26.6.1` corresponde a la primera versión de junio de 2026.
 
-> **Integración Continua y Validación:** Cada versión pasa por un proceso de linting estático pre-build integrado en Python que valida la sanidad de los JSONs, previene el uso inseguro de `innerHTML` y busca tokens de sintaxis rotos (como comas consecutivas). Conserva un historial histórico rotativo de hasta 3 versiones empaquetadas en la carpeta `/archive`.
+> **Integración Continua y Validación:** Cada pull request y cada push a `main` compilan la extensión y corren ESLint, `web-ext lint` (el mismo linter de addons.mozilla.org) y los tests con Vitest. Al publicar una versión, el mismo paquete del release de GitHub se envía a Chrome Web Store y a Firefox Add-ons ([docs/RELEASE.md](docs/RELEASE.md)).
+
+## Contribuir
+
+¿Quieres agregar una función o arreglar algo? Lee [CONTRIBUTING.md](CONTRIBUTING.md): cómo compilar, cargar la extensión, correr el lint y los tests, y las reglas para probar en U-Cursos sin modificar nada. La arquitectura y el registro de claves de almacenamiento están en [`docs/`](docs/ARCHITECTURE.md).
