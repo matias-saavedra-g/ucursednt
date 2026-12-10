@@ -401,6 +401,19 @@
     let retryTimers = [];
     let waitedFor = null;   // tarea cuyo elemento ya se esperó sin éxito en esta página
     let renderQueue = Promise.resolve();
+    // Si el paso actual no se puede hacer en esta página (pasos del foro fuera de un foro), el panel
+    // empieza colapsado para no tapar el contenido (notas, integrantes...). Abrirlo o cerrarlo en
+    // esa situación vale solo para esta página; la preferencia guardada (state.collapsed) no cambia.
+    let pageCollapse = null;   // null | true | false
+
+    function autoCollapses(task) {
+        return !!(task && task.forum && !Utils.Ucursos.isForumPage());
+    }
+
+    function isCollapsed(state) {
+        if (pageCollapse !== null && autoCollapses(currentTask)) return pageCollapse;
+        return !!state.collapsed || autoCollapses(currentTask);
+    }
 
     function clearHighlight() {
         if (highlighted) highlighted.classList.remove('ucd-tour-target');
@@ -505,7 +518,9 @@
             panel.addEventListener('click', onPanelClick);
             document.body.appendChild(panel);
         }
-        panel.classList.toggle('is-collapsed', !!state.collapsed);
+        currentTask = current;
+        const collapsed = isCollapsed(state);
+        panel.classList.toggle('is-collapsed', collapsed);
 
         const doneCount = tasks.filter(task => state.tasks[task.id]).length;
         const percent = Math.round(doneCount / tasks.length * 100);
@@ -534,10 +549,10 @@
 
         Utils.DOM.setTrustedHTML(panel, `
             <div class="ucd-tour-head">
-                <strong data-action="collapse" title="${state.collapsed ? 'Mostrar' : 'Ocultar'} pasos">Recorrido</strong>
+                <strong data-action="collapse" title="${collapsed ? 'Mostrar' : 'Ocultar'} pasos">Recorrido</strong>
                 <div class="pill">${doneCount} de ${tasks.length}</div>
-                <button type="button" class="ucd-ob-x" data-action="collapse" aria-expanded="${!state.collapsed}" aria-label="${state.collapsed ? 'Mostrar' : 'Ocultar'} pasos">
-                    <i class="fa-regular fa-chevron-${state.collapsed ? 'up' : 'down'}"></i>
+                <button type="button" class="ucd-ob-x" data-action="collapse" aria-expanded="${!collapsed}" aria-label="${collapsed ? 'Mostrar' : 'Ocultar'} pasos">
+                    <i class="fa-regular fa-chevron-${collapsed ? 'up' : 'down'}"></i>
                 </button>
             </div>
             <div class="porcentaje" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="Progreso del recorrido">
@@ -571,7 +586,11 @@
         const action = target.dataset.action;
         if (action === 'collapse') {
             const state = await loadState();
-            await saveState({ collapsed: !state.collapsed });
+            if (autoCollapses(currentTask)) {
+                pageCollapse = !isCollapsed(state);
+            } else {
+                await saveState({ collapsed: !state.collapsed });
+            }
             renderTour();
         } else if (action === 'skip-task') {
             markTask(panel.dataset.current, 'skipped');
