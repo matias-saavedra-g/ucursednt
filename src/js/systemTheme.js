@@ -180,6 +180,11 @@
         themeItem.classList.add('ucursednt-has-picker');
         themeItem.appendChild(label);
 
+        // Logro "Decorador de Interiores": este selector reemplaza a la lista nativa ul.themes
+        // (que es la que escucha ucursosActivity.js), así que el cambio de tema se cuenta aquí.
+        // "Modo Murciélago" se desbloquea solo al cargar la página con un tema oscuro.
+        const themeChangeAchievement = (target) => target && target !== getCurrentTheme(themesList) ? ['ucThemeChange'] : [];
+
         select.addEventListener('change', async () => {
             const value = select.value;
 
@@ -187,7 +192,7 @@
                 mode = value.slice(SYSTEM_PREFIX.length);
                 await UcursedntUtils.Storage.set(STORAGE_KEY, { mode });
                 await UcursedntUtils.Flags.setOnce('systemThemeFirstUse');
-                await UcursedntUtils.Achievements.unlock('systemThemeFirstUse');
+                await UcursedntUtils.Achievements.unlock(['systemThemeFirstUse'].concat(themeChangeAchievement(getTargetTheme(mode))));
                 clearReloadGuard();
                 applySystemTheme(themesList, mode);
                 return;
@@ -197,7 +202,10 @@
             mode = null;
             await UcursedntUtils.Storage.set(STORAGE_KEY, { mode: null });
             const entry = nativeThemes.find(t => t.theme === value);
-            if (entry) location.href = entry.link.href;
+            if (!entry) return;
+            const ids = themeChangeAchievement(entry.theme);
+            if (ids.length) await UcursedntUtils.Achievements.unlock(ids);
+            location.href = entry.link.href;
         });
 
         // Reaccionar en vivo cuando el sistema cambia entre claro y oscuro
