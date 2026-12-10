@@ -14,7 +14,6 @@
     "scripts": [
       "js/browser-polyfill.min.js",
       "js/background.js"
-    ],
-    "type": "module"
+    ]
   }
 }
