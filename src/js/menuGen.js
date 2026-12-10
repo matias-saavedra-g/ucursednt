@@ -50,17 +50,18 @@
 
         const onCount = intro.querySelector('[data-count="on"]');
         const offCount = intro.querySelector('[data-count="off"]');
+        const visibleFeatures = Pages.FEATURES.filter(f => !f.hidden);
         function updateCounts() {
-            const enabled = Pages.FEATURES.filter(f => Pages.isFeatureEnabled(features, f)).length;
+            const enabled = visibleFeatures.filter(f => Pages.isFeatureEnabled(features, f)).length;
             onCount.textContent = `${enabled} activas`;
-            offCount.textContent = `${Pages.FEATURES.length - enabled} inactivas`;
+            offCount.textContent = `${visibleFeatures.length - enabled} inactivas`;
         }
         updateCounts();
 
         const groupSections = [];
 
         Pages.GROUPS.forEach(group => {
-            const groupFeatures = Pages.FEATURES.filter(f => f.group === group.id);
+            const groupFeatures = visibleFeatures.filter(f => f.group === group.id);
             if (!groupFeatures.length) return;
 
             const section = document.createElement('section');

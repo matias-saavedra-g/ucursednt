@@ -265,10 +265,11 @@
         if (!Catalog) return null;
         const details = document.createElement('details');
         const summary = document.createElement('summary');
-        summary.textContent = `Todas las funciones (${Catalog.FEATURES.length})`;
+        const visible = Catalog.FEATURES.filter(f => !f.hidden);
+        summary.textContent = `Todas las funciones (${visible.length})`;
         details.appendChild(summary);
         Catalog.GROUPS.forEach(group => {
-            const features = Catalog.FEATURES.filter(f => f.group === group.id);
+            const features = visible.filter(f => f.group === group.id);
             if (!features.length) return;
             const heading = document.createElement('h4');
             heading.textContent = group.title;

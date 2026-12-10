@@ -1,3 +1,15 @@
+// easterEgg.js - Sorpresas escondidas. Función oculta del catálogo ("easterEggs", activa por
+// defecto, sin interruptor visible en /ucursednt/). Todo va dentro de una IIFE: las constantes de
+// un content script clásico sin envolver comparten el ámbito global de todos los scripts de la
+// extensión y una segunda declaración con el mismo nombre rompería el archivo.
+// (El cuerpo conserva su sangría original para no ensuciar el historial.)
+(async function() {
+'use strict';
+
+if (window.easterEggsLoaded) return;
+window.easterEggsLoaded = true;
+if (!await UcursedntUtils.Settings.isEnabled('easterEggs')) return;
+
 // Easter Egg 1: Delete U-Cursos menu item
 // Assuming you have a reference to the UL element where you want to append the LI
 const ulElement = document.querySelector("#menu_curso"); // Replace with your selector
@@ -23,11 +35,6 @@ if (ulElement) {
     video.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
     video.allowfullscreen = true;
     document.body.appendChild(video);
-
-    // Waits for the video to finish and then removes it
-    video.addEventListener('ended', () => {
-      video.remove();
-    });
 
     // Fades the opacity of entire document to 0 in 5 s
     document.documentElement.style.transition = 'opacity 5s';
@@ -252,11 +259,12 @@ if (window.location.href.includes('/usuario/') && window.location.href.includes(
         
         document.body.appendChild(iframe);
         
-        // Additional security to prevent interaction
-        setInterval(() => {
+        // Additional security to prevent interaction (until the page is left)
+        const lockTimer = setInterval(() => {
           document.documentElement.style.pointerEvents = 'none';
           document.body.style.pointerEvents = 'none';
         }, 100);
+        window.addEventListener('pagehide', () => clearInterval(lockTimer), { once: true });
         
       }, 2000); // Wait for explosion animation to complete
     }
@@ -385,7 +393,7 @@ if (window.location.href.includes('/usuario/') && window.location.href.includes(
   }
   
   // After 5 minutes, shake undiscovered elements to draw attention
-  setTimeout(() => {
+  const attentionTimer = setTimeout(() => {
     if (!profileDiscovered && profileWidget) {
       profileWidget.classList.add('attention-needed');
       setTimeout(() => {
@@ -400,4 +408,7 @@ if (window.location.href.includes('/usuario/') && window.location.href.includes(
       }, 3000); // Remove after 3 seconds (3 shake cycles)
     }
   }, 300000); // 5 minutes = 300,000 milliseconds
+  window.addEventListener('pagehide', () => clearTimeout(attentionTimer), { once: true });
+})();
+
 })();

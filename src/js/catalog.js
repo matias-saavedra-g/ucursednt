@@ -112,7 +112,10 @@
         { id: 'footerCredit', group: 'interface', icon: 'heart', name: 'Crédito en el pie de página', description: 'Muestra el crédito del desarrollador al final de cada página.' },
 
         { id: 'aiChatPopup', group: 'assistant', image: 'images/ucursitos.png', name: 'Preguntar a la IA', description: 'UCursitos abre tu pregunta en Claude, ChatGPT, Gemini o Perplexity, con el contexto de la página si quieres.' },
-        { id: 'whatsNew', group: 'assistant', icon: 'map', name: 'Novedades al actualizar', description: 'Muestra qué cambió cada vez que la extensión se actualiza. El recorrido guiado se repite desde esta página.' }
+        { id: 'whatsNew', group: 'assistant', icon: 'map', name: 'Novedades al actualizar', description: 'Muestra qué cambió cada vez que la extensión se actualiza. El recorrido guiado se repite desde esta página.' },
+
+        // Oculta: no aparece en /ucursednt/ ni en los conteos; se puede apagar con settings.features.easterEggs = false
+        { id: 'easterEggs', group: null, hidden: true, icon: 'sparkles', name: 'Sorpresas', description: 'Sorpresas escondidas en U-Cursos.' }
     ];
 
     // ── 3. Logros por interacción (se desbloquean con flags que guardan otros scripts) ──
