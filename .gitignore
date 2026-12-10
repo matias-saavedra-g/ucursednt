@@ -6,3 +6,6 @@ dist/
 __pycache__/
 *.zip
 scripts/logs/
+
+# Node (solo herramientas de desarrollo)
+node_modules/

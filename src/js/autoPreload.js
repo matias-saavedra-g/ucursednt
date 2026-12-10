@@ -107,7 +107,7 @@
             if (urlsToLoad.length === 0) {
                 pager.style.display = 'none';
                 observer.disconnect(); // ✅ Clean up: no more pages, no need to observe
-                return;
+                return; // eslint-disable-line no-unsafe-finally
             }
 
             // ✅ THE FIX: Force the observer to re-evaluate the sentinel's

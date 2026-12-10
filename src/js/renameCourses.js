@@ -46,7 +46,7 @@
         const nodesToReplace = [];
         
         // Recolectar nodos primero para no alterar el walker mientras iteramos
-        while (node = walker.nextNode()) {
+        while ((node = walker.nextNode())) {
             if (node.nodeValue.includes(originalName)) {
                 nodesToReplace.push(node);
             }

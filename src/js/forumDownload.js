@@ -470,7 +470,7 @@
 
             const OPTS = {
                 txt:  { fn: toTxt,  ext: 'txt',  mime: 'text/plain'       },
-                json: { fn: toJSON, ext: 'json', mime: 'application/json' },
+                json: { fn: UcursedntUtils.Ucursos.toJSON, ext: 'json', mime: 'application/json' },
                 csv:  { fn: toCSV,  ext: 'csv',  mime: 'text/csv'         },
             };
             const { fn, ext, mime } = OPTS[format];
