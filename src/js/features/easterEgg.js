@@ -367,6 +367,12 @@ if (window.location.href.includes('/usuario/') && window.location.href.includes(
       
       // Add a subtle message in console
       console.log('🎭 You found a hidden feature! Keep exploring...');
+      const whispers = [
+        '🫨 Acá la tierra se mueve seguido. A veces basta con nombrarla.',
+        '🔵 Hay notas que se ponen de otro color si se lo pides con cariño.',
+        '🐾 Hay alguien abajo a la derecha con poca paciencia.'
+      ];
+      console.log(whispers[Math.floor(Math.random() * whispers.length)]);
     });
   }
   
@@ -409,6 +415,318 @@ if (window.location.href.includes('/usuario/') && window.location.href.includes(
     }
   }, 300000); // 5 minutes = 300,000 milliseconds
   window.addEventListener('pagehide', () => clearTimeout(attentionTimer), { once: true });
+})();
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers compartidos por las sorpresas 4 a 6. Todo vive solo en la página: nada se guarda,
+// nada sale a la red y recargar lo deja todo como estaba. Los colores salen del tema activo.
+// ─────────────────────────────────────────────────────────────────────────────
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+UcursedntUtils.UI.injectStyles('ucd-egg-styles', `
+  .ucd-egg-chip {
+    position: fixed; top: 14px; left: 50%; z-index: 1000001;
+    transform: translate(-50%, -8px); opacity: 0;
+    max-width: min(440px, calc(100vw - 32px)); box-sizing: border-box;
+    padding: 9px 14px; border-radius: 10px; font-size: 13px; line-height: 1.4; text-align: center;
+    background: var(--body-bg, Canvas); color: inherit;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    transition: opacity .25s ease, transform .25s ease; pointer-events: none;
+  }
+  .ucd-egg-chip.ucd-egg-in { opacity: 1; transform: translate(-50%, 0); }
+  .ucd-egg-chip small { display: block; opacity: .65; font-size: 11px; margin-top: 2px; }
+  .ucd-egg-bubble {
+    position: absolute; right: 6px; bottom: 70px; width: max-content; max-width: 220px;
+    padding: 8px 12px; border-radius: 12px 12px 2px 12px; font-size: 13px; line-height: 1.35;
+    background: var(--body-bg, Canvas); color: inherit;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .18); pointer-events: none;
+    animation: ucd-egg-pop .18s ease-out;
+  }
+  @keyframes ucd-egg-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes ucd-egg-grumpy {
+    0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); }
+  }
+  .ucd-ask-mascot.ucd-egg-grumpy { animation: ucd-egg-grumpy .25s linear 2; }
+  .ucd-ask-mascot.ucd-egg-grumpy img { filter: sepia(.6) saturate(3) hue-rotate(-30deg); }
+  .ucd-ask.ucd-egg-away { transition: transform 1.1s cubic-bezier(.6, -0.3, .7, 1), opacity 1.1s ease; transform: translateX(160px) rotate(540deg); opacity: 0; pointer-events: none; }
+  .ucd-ask.ucd-egg-peek { transition: transform .8s ease, opacity .5s ease; transform: translateX(34px) rotate(-18deg); opacity: 1; }
+  .ucd-ask.ucd-egg-back { transition: transform .5s ease; transform: none; opacity: 1; }
+  @keyframes ucd-egg-quake {
+    0%, 100% { transform: translate(0, 0) rotate(0); }
+    10% { transform: translate(calc(var(--q) * -1px), calc(var(--q) * .5px)) rotate(calc(var(--q) * -.08deg)); }
+    20% { transform: translate(calc(var(--q) * 1px), calc(var(--q) * -.6px)) rotate(calc(var(--q) * .1deg)); }
+    30% { transform: translate(calc(var(--q) * -.8px), calc(var(--q) * -.4px)) rotate(0); }
+    40% { transform: translate(calc(var(--q) * .9px), calc(var(--q) * .7px)) rotate(calc(var(--q) * -.06deg)); }
+    50% { transform: translate(calc(var(--q) * -1px), 0) rotate(calc(var(--q) * .08deg)); }
+    60% { transform: translate(calc(var(--q) * .7px), calc(var(--q) * -.7px)) rotate(0); }
+    70% { transform: translate(calc(var(--q) * -.6px), calc(var(--q) * .6px)) rotate(calc(var(--q) * -.1deg)); }
+    80% { transform: translate(calc(var(--q) * .5px), calc(var(--q) * .3px)) rotate(0); }
+    90% { transform: translate(calc(var(--q) * -.3px), calc(var(--q) * -.2px)) rotate(0); }
+  }
+  .ucd-egg-quaking { animation: ucd-egg-quake .32s linear infinite; }
+  .ucd-egg-crooked { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); cursor: grab; }
+  .ucd-egg-roll { transition: color .4s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .ucd-egg-chip, .ucd-ask.ucd-egg-away, .ucd-ask.ucd-egg-peek, .ucd-ask.ucd-egg-back, .ucd-egg-crooked { transition: opacity .2s ease; }
+    .ucd-ask-mascot.ucd-egg-grumpy, .ucd-egg-quaking, .ucd-egg-bubble { animation: none; }
+  }
+`);
+
+// Mensaje flotante arriba al centro; se va solo
+function eggSay(text, detail = '', ms = 4200) {
+  document.querySelectorAll('.ucd-egg-chip').forEach(el => el.remove());
+  const chip = document.createElement('div');
+  chip.className = 'ucd-egg-chip';
+  chip.setAttribute('role', 'status');
+  chip.textContent = text;
+  if (detail) {
+    const small = document.createElement('small');
+    small.textContent = detail;
+    chip.appendChild(small);
+  }
+  document.body.appendChild(chip);
+  requestAnimationFrame(() => requestAnimationFrame(() => chip.classList.add('ucd-egg-in')));
+  setTimeout(() => {
+    chip.classList.remove('ucd-egg-in');
+    setTimeout(() => chip.remove(), 300);
+  }, ms);
+  return chip;
+}
+
+// Palabras escritas "al aire" (fuera de cualquier campo de texto)
+const typedWords = [];
+let typedBuffer = '';
+let typedTimer = null;
+function onTypedWord(word, handler) { typedWords.push({ word, handler }); }
+document.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+  const target = event.target;
+  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+  typedBuffer = (typedBuffer + event.key.toLowerCase()).slice(-16);
+  clearTimeout(typedTimer);
+  typedTimer = setTimeout(() => { typedBuffer = ''; }, 2500);
+  for (const { word, handler } of typedWords) {
+    if (typedBuffer.endsWith(word)) {
+      typedBuffer = '';
+      handler();
+      break;
+    }
+  }
+});
+
+// Easter Egg 4: UCursitos tiene paciencia, pero no infinita
+(function() {
+  const LINES = ['¡Oye!', 'Ya po…', '¿Qué te pasa?', 'Me estái mareando 😵‍💫', 'Ya, suficiente.'];
+  let pokes = [];
+  let stage = 0;
+  let away = false;
+  let calmTimer = null;
+
+  function bubble(root, text, ms = 1600) {
+    root.querySelectorAll('.ucd-egg-bubble').forEach(el => el.remove());
+    const b = document.createElement('div');
+    b.className = 'ucd-egg-bubble';
+    b.textContent = text;
+    root.appendChild(b);
+    setTimeout(() => b.remove(), ms);
+  }
+
+  function leave(root, mascot) {
+    away = true;
+    const panel = root.querySelector('.ucd-ask-panel');
+    if (panel) panel.hidden = true;
+    mascot.setAttribute('aria-expanded', 'false');
+    bubble(root, 'Me voy a tomar once. Chao.', 1400);
+    setTimeout(() => root.classList.add('ucd-egg-away'), 900);
+    console.log('☕ UCursitos salió a tomar once. Vuelve en un ratito.');
+    setTimeout(() => {
+      mascot.classList.remove('ucd-egg-grumpy');
+      root.classList.remove('ucd-egg-away');
+      root.classList.add('ucd-egg-peek');
+      bubble(root, '¿Ya se te pasó?', 2600);
+      setTimeout(() => {
+        root.classList.remove('ucd-egg-peek');
+        root.classList.add('ucd-egg-back');
+        setTimeout(() => {
+          root.classList.remove('ucd-egg-back');
+          away = false;
+          stage = 0;
+          pokes = [];
+        }, 600);
+      }, 2400);
+    }, 20000);
+  }
+
+  // Delegado en captura: la mascota aparece después (askAI.js la crea de forma asíncrona)
+  document.addEventListener('click', (event) => {
+    const mascot = event.target.closest && event.target.closest('.ucd-ask-mascot');
+    if (!mascot) return;
+    const root = mascot.closest('.ucd-ask');
+    if (away) {
+      event.stopImmediatePropagation();
+      return;
+    }
+    const now = Date.now();
+    pokes = pokes.filter(t => now - t < 1400);
+    pokes.push(now);
+    clearTimeout(calmTimer);
+    calmTimer = setTimeout(() => { stage = 0; pokes = []; mascot.classList.remove('ucd-egg-grumpy'); }, 4000);
+    // Un par de clicks seguidos es normal (abre y cierra el panel). Ya molesto, cada click cuenta.
+    if (stage === 0 && pokes.length < 4) return;
+
+    // Desde aquí ya no es un click, es un pellizco: el panel no se abre
+    event.stopImmediatePropagation();
+    const panel = root.querySelector('.ucd-ask-panel');
+    if (panel) panel.hidden = true;
+    mascot.setAttribute('aria-expanded', 'false');
+    pokes = [];
+    if (stage >= LINES.length) {
+      leave(root, mascot);
+      return;
+    }
+    bubble(root, LINES[stage]);
+    stage++;
+    mascot.classList.remove('ucd-egg-grumpy');
+    void mascot.offsetWidth;
+    mascot.classList.add('ucd-egg-grumpy');
+  }, true);
+})();
+
+// Easter Egg 5: en Chile, un temblor se reconoce al tiro
+(function() {
+  let quakes = 0;
+  let lastQuake = 0;
+  let quaking = false;
+
+  const REPORTS = [
+    ['Temblorcito nomás.', 'Nadie se paró de la silla.'],
+    ['Ya, ese se sintió.', 'Alguien ya preguntó «¿está temblando?» en el grupo del curso.'],
+    ['¡Ese estuvo bueno!', 'Los de intercambio están en la calle. Los chilenos siguen estudiando.']
+  ];
+
+  // Lo chueco se endereza con un click (ese click no hace nada más)
+  function straightenOnClick(elements) {
+    const crooked = new Set(elements);
+    const onClick = (event) => {
+      const el = Array.from(crooked).find(e => e.contains(event.target));
+      if (!el) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      crooked.delete(el);
+      el.style.transform = '';
+      setTimeout(() => el.classList.remove('ucd-egg-crooked'), 400);
+      if (!crooked.size) {
+        document.removeEventListener('click', onClick, true);
+        eggSay('Todo en su lugar. 💪','Nada que una buena norma sísmica no aguante.');
+      }
+    };
+    document.addEventListener('click', onClick, true);
+  }
+
+  function tilt() {
+    const candidates = Array.from(document.querySelectorAll(
+      '#body h1, #body .box, #body table, #body img, #navigation-wrapper h1, #widget_perfil'
+    )).filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 40 && r.height > 16 && r.bottom > 0 && r.top < window.innerHeight;
+    });
+    // Sin anidados: si un elemento contiene a otro elegido, se queda solo el de afuera
+    const picked = [];
+    for (const el of candidates.sort(() => Math.random() - .5)) {
+      if (picked.length >= 5) break;
+      if (picked.some(p => p.contains(el) || el.contains(p))) continue;
+      picked.push(el);
+    }
+    picked.forEach(el => {
+      const angle = (Math.random() < .5 ? -1 : 1) * (1.5 + Math.random() * 3.5);
+      el.classList.add('ucd-egg-crooked');
+      el.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+    });
+    if (picked.length) straightenOnClick(picked);
+    return picked.length;
+  }
+
+  onTypedWord('temblor', () => {
+    if (quaking) return;
+    const now = Date.now();
+    quakes = now - lastQuake < 90000 ? quakes + 1 : 0;
+    lastQuake = now;
+    const level = Math.min(quakes, REPORTS.length - 1);
+    const magnitude = (4 + level * 1.3 + Math.random() * .9).toFixed(1).replace('.', ',');
+    const [title, detail] = REPORTS[level];
+
+    quaking = true;
+    const target = document.body;
+    if (!reducedMotion) {
+      target.style.setProperty('--q', String(3 + level * 4));
+      target.classList.add('ucd-egg-quaking');
+    }
+    eggSay(`🫨 Magnitud ${magnitude}. ${title}`, detail, 5200);
+    setTimeout(() => {
+      target.classList.remove('ucd-egg-quaking');
+      target.style.removeProperty('--q');
+      quaking = false;
+      if (level === REPORTS.length - 1) {
+        quakes = -1;
+        if (tilt()) setTimeout(() => eggSay('Quedaron algunas cosas chuecas…', 'Tú sabrás qué hacer con ellas.', 4500), 900);
+      }
+    }, 1600 + level * 900);
+  });
+})();
+
+// Easter Egg 6: en Chile se aprueba con nota azul
+(function() {
+  const table = UcursedntUtils.Ucursos.findGradesTable();
+  if (!table) return;
+  let busy = false;
+
+  function roll(el, from, to, ms) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - start) / ms);
+        const eased = 1 - Math.pow(1 - k, 3);
+        el.textContent = (from + (to - from) * eased).toFixed(1);
+        if (k < 1) requestAnimationFrame(step); else resolve();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  onTypedWord('azul', async () => {
+    if (busy) return;
+    const reds = Array.from(table.querySelectorAll('td.number h1 > span.wrong'))
+      .map(el => ({ el, text: el.textContent, value: parseFloat(el.textContent.replace(',', '.')) }))
+      .filter(g => !isNaN(g.value));
+    if (!reds.length) {
+      eggSay('Ya está todo azul. 💙', 'Así se hace.');
+      return;
+    }
+    busy = true;
+    // Un azul medio que se lee bien en el tema claro y en el oscuro
+    const blue = '#3d8fd6';
+    const ms = reducedMotion ? 1 : 1400;
+    await Promise.all(reds.map(g => {
+      g.el.classList.remove('wrong');
+      g.el.classList.add('ucd-egg-roll');
+      g.el.style.color = blue;
+      return roll(g.el, g.value, 7, ms);
+    }));
+    eggSay('Todo azul. ¡Felicitaciones! 🎉', 'Bueno… en tus sueños. A estudiar.', 3800);
+    setTimeout(async () => {
+      await Promise.all(reds.map(g => {
+        g.el.style.color = '';
+        g.el.classList.add('wrong');
+        return roll(g.el, 7, g.value, ms).then(() => {
+          g.el.textContent = g.text;
+          g.el.classList.remove('ucd-egg-roll');
+        });
+      }));
+      busy = false;
+    }, 3600);
+  });
 })();
 
 })();
