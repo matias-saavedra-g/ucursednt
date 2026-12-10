@@ -24,6 +24,16 @@ MANIFEST_OVERRIDES = {
 }
 MANIFEST_SOURCES = [MANIFEST_BASE] + list(MANIFEST_OVERRIDES.values())
 
+# Lo único de src/ que entra al paquete (rutas relativas a src/, con comodines de glob).
+# Las imágenes del README y de las tiendas viven en assets/ y no se empaquetan.
+PACKAGE_ALLOWLIST = [
+    '*.html',
+    'css/**/*',
+    'js/**/*',
+    'icons/icon*.png',
+    'images/ucursitos.png',
+]
+
 
 class BuildLogger:
     def __init__(self, log_path):
@@ -256,15 +266,23 @@ def build_browser_dist(browser_name):
         BUILD_LOG.write(f"🔨 Building {browser_name} extension...")
     target_dir = os.path.join(DIST_DIR, browser_name)
     
-    # 1. Copy all src files to target, explicitly ignoring *.old and caches
-    ignore_rules = shutil.ignore_patterns('*.old', '__pycache__', '*.pyc')
-    shutil.copytree(SRC_DIR, target_dir, ignore=ignore_rules)
+    # 1. Copy only the allow-listed src files (skipping *.old and caches)
+    copied = 0
+    for pattern in PACKAGE_ALLOWLIST:
+        matches = glob.glob(os.path.join(SRC_DIR, pattern), recursive=True)
+        if not matches:
+            raise FileNotFoundError(f'Allow-list pattern matched nothing: src/{pattern}')
+        for source in matches:
+            if os.path.isdir(source) or source.endswith(('.old', '.pyc')) or '__pycache__' in source:
+                continue
+            destination = os.path.join(target_dir, os.path.relpath(source, SRC_DIR))
+            os.makedirs(os.path.dirname(destination), exist_ok=True)
+            shutil.copy2(source, destination)
+            copied += 1
+    if BUILD_LOG:
+        BUILD_LOG.write(f"  Copied {copied} files from the package allow-list")
     
-    # 2. Delete the manifest sources from the final build
-    for name in MANIFEST_SOURCES:
-        os.remove(os.path.join(target_dir, name))
-    
-    # 3. Write the merged manifest as 'manifest.json'
+    # 2. Write the merged manifest as 'manifest.json'
     manifest = build_manifest(browser_name)
     with open(os.path.join(target_dir, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)

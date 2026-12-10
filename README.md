@@ -77,7 +77,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ## 📋 Utilidades de Copia Fácil
 
 #### Copia Fácil de Notas
-<img src="src/images/easyCopyGrades.png"/>
+<img src="assets/readme/easyCopyGrades.png"/>
 
 > Archivo: `easyCopyGrades.js`
 
@@ -86,7 +86,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Selector de decimales (punto o coma) para planillas en inglés o en español. Los botones viven en la barra del ponderador de notas.
 
 #### Copia Fácil de Miembros
-<img src="src/images/easyCopyMembers.png"/>
+<img src="assets/readme/easyCopyMembers.png"/>
 
 > Archivo: `easyCopyMembers.js`
 
@@ -94,7 +94,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - En cada cargo (Profesor, Auxiliar, Alumno…) hay enlaces para copiar esos nombres en horizontal o vertical.
 
 #### Copia Fácil de Datos del Curso
-<img src="src/images/easyCopyCourseDetails.png"/>
+<img src="assets/readme/easyCopyCourseDetails.png"/>
 
 > Archivo: `easyCopyCourseDetails.js`
 
@@ -105,7 +105,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ## ✨ Mejoras de Interfaz y Experiencia de Usuario
 
 #### 🖌 Renombrar Cursos
-<img src="src/images/renameCourses.png"/>
+<img src="assets/readme/renameCourses.png"/>
 
 > Archivo: `renameCourses.js`
 
@@ -117,7 +117,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - **Búsqueda Difusa:** Se añade una barra de filtro de estilo nativo al final del contenedor del curso. Te permite escribir sin importar espacios o caracteres incompletos para buscar instantáneamente entre los elementos de navegación y las listas del historial o foros.
 
 #### 💥 Secciones Colapsables
-<img src="src/images/collapsableMenus.png"/>
+<img src="assets/readme/collapsableMenus.png"/>
 
 > Archivo: `collapsableMenus.js`
 
@@ -130,7 +130,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - **Infinite Scroll:** Detecta mediante un `IntersectionObserver` cuándo te aproximas al final del historial de un curso o un foro. Carga de manera asíncrona (1 por 1) las siguientes páginas, previniendo duplicaciones o sobrecargas y respetando la codificación nativa (UTF-8/ISO-8859-1) para tildes y eñes. Los nuevos elementos se incorporan en tiempo real al Filtro Rápido.
 
 #### 💬 Interacción con Foros
-<img src="src/images/forumInteraction.png"/>
+<img src="assets/readme/forumInteraction.png"/>
 
 > Archivo: `forumInteraction.js`
 
@@ -148,14 +148,14 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Los pesos y la simulación se guardan por curso.
 
 #### 📖 Recortar Texto Largo ("Mucho Texto")
-<img src="src/images/muchoTexto.png"/>
+<img src="assets/readme/muchoTexto.png"/>
 
 > Archivo: `muchoTexto.js`
 
 - Oculta automáticamente los posts de foros que son muy largos detrás de un botón "Mucho Texto", manteniendo la interfaz más limpia y legible.
 
 #### 📐 Redimensionar Vista Previa de PDF
-<img src="src/images/resizePreviewPDF.png"/>
+<img src="assets/readme/resizePreviewPDF.png"/>
 
 > Archivo: `resizePreviewPDF.js`
 
@@ -178,7 +178,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Se puede activar o desactivar desde el menú de configuración de la extensión.
 
 #### ✨ Animaciones de Navegación
-<img src="src/images/navigationAnimations.gif"/>
+<img src="assets/readme/navigationAnimations.gif"/>
 
 > Archivo: `navigationAnimations.js`
 
@@ -198,21 +198,21 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ## 🔔 Notificaciones y Atajos
 
 #### Notificación de Tareas y Pendientes
-<img src="src/images/pendingTasks.png"/> <img src="src/images/pendingNotifications.png"/>
+<img src="assets/readme/pendingTasks.png"/> <img src="assets/readme/pendingNotifications.png"/>
 
 > Archivos: `pendingTasks.js`, `pendingNotifications.js`
 
 - Muestra insignias con el número de tareas pendientes y notificaciones no leídas directamente en el menú de navegación y en las secciones de la página principal.
 
 #### 📆 Contador de Semanas Inteligente
-<img src="src/images/weekCounter.png"/>
+<img src="assets/readme/weekCounter.png"/>
 
 > Archivo: `weekCounter.js`
 
 - **Precisión Multi-vista:** Muestra el número de la semana lectiva actual en las 4 pestañas de horario (Agenda, Día, Semana y Mes) extrayendo la fecha de manera segura. Resuelve errores para usuarios con días libres o clases en fines de semana mediante un escaneo exhaustivo de la cuadrícula, y persiste localmente la información por semestre para cargas instantáneas.
 
 #### 🔘 Otras Realizaciones del Curso
-<img src="src/images/otrasRealizaciones.png"/>
+<img src="assets/readme/otrasRealizaciones.png"/>
 
 > Archivo: `otrasRealizaciones.js`
 
@@ -226,7 +226,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ---
 
 ## 🏆 Sistema de Logros
-<img src="src/images/achievementsGen.png"/>
+<img src="assets/readme/achievementsGen.png"/>
 
 > Archivos: `achievementsGen.js`, `achievementsBoton.js`, `achievementToast.js`, `ucursosActivity.js`, `catalog.js`, `extensionPages.js`
 
@@ -256,7 +256,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ---
 
 ## ⚙️ Menú de Configuración
-<img src="src/images/menuGen.png"/>
+<img src="assets/readme/menuGen.png"/>
 
 > Archivos: `menuGen.js`, `menuBoton.js`, `extensionPages.js`
 
@@ -324,7 +324,7 @@ El HTML de cada página y `report.md` quedan en `scripts/logs/ucursos_crawl_<fec
 
 ## Actualizar las capturas del README
 
-`scripts/screenshot_ucursos.py` abre U-Cursos en Chromium con la extensión de `dist/chrome` cargada y tu sesión, saca una captura de cada página que recorre y regenera las imágenes de `src/images/`. Usa las mismas reglas de solo lectura que `crawl_ucursos.py` y además bloquea en el navegador cualquier petición con `csrf`, `accion`, `theme` o `logout`, incluidas las de la extensión.
+`scripts/screenshot_ucursos.py` abre U-Cursos en Chromium con la extensión de `dist/chrome` cargada y tu sesión, saca una captura de cada página que recorre y regenera las imágenes de `assets/readme/`. Usa las mismas reglas de solo lectura que `crawl_ucursos.py` y además bloquea en el navegador cualquier petición con `csrf`, `accion`, `theme` o `logout`, incluidas las de la extensión.
 
 ```bash
 pip install playwright beautifulsoup4 requests
@@ -340,7 +340,7 @@ python scripts/screenshot_ucursos.py --only readme --images muchoTexto --url muc
 - Las capturas usan el tema Focus claro solo en ese navegador (`--theme focus-dark`, `classic`, `classic-dark` o `cuenta`); tu preferencia en U-Cursos no cambia.
 - Difumina nombres y fotos de otras personas (`--no-blur` lo desactiva) y oculta los avisos de logros.
 - Si una imagen no se puede generar (por ejemplo, no tienes tareas pendientes para `pendingTasks.png`), se conserva la anterior y el motivo queda en `scripts/logs/ucursos_screens_<fecha>/report.md`.
-- `navigationAnimations.gif` no se regenera. Revisa los cambios con `git diff --stat src/images` antes de hacer commit.
+- `navigationAnimations.gif` no se regenera. Revisa los cambios con `git diff --stat assets/readme` antes de hacer commit.
 
 ---
 

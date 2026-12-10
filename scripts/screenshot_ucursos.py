@@ -1,7 +1,7 @@
 """
 screenshot_ucursos.py - Recorre U-Cursos en Chromium con la extensión cargada (dist/chrome)
 y la sesión de Zen Browser, saca una captura de cada página y regenera las imágenes del
-README en src/images/.
+README en assets/readme/.
 
 Usa las mismas reglas que crawl_ucursos.py: solo navega con GET y nunca abre enlaces con
 csrf/accion/subaccion/logout, así que no publica, no vota ni cierra tu sesión.
@@ -16,12 +16,12 @@ Uso:
     python scripts/screenshot_ucursos.py --images menuGen achievementsGen
     python scripts/screenshot_ucursos.py --only readme --images muchoTexto --url muchoTexto=https://www.u-cursos.cl/...
     python scripts/screenshot_ucursos.py --cookies scripts/logs/ucursos_cookies.json
-    python scripts/screenshot_ucursos.py --dry-run       # no toca src/images/
+    python scripts/screenshot_ucursos.py --dry-run       # no toca assets/readme/
     python scripts/screenshot_ucursos.py --theme focus-dark  # tema de las capturas (por defecto Focus claro)
 
 Resultado:
     scripts/logs/ucursos_screens_<fecha>/  capturas de página completa + report.md
-    src/images/<nombre>.png                imágenes del README (o en la carpeta de logs con --dry-run)
+    assets/readme/<nombre>.png             imágenes del README (o en la carpeta de logs con --dry-run)
     scripts/logs/readme_sources.json       URL de donde salió cada imagen del README
 
 El modo completo recorre U-Cursos, busca una página para cada imagen y guarda su URL en
@@ -55,7 +55,8 @@ from crawl_ucursos import (BASE_URL, LOG_DIR, MODULES_OF_INTEREST, SUBPAGE_RE, f
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.dirname(SCRIPT_DIR)
 EXTENSION_DIR = os.path.join(BASE_DIR, 'dist', 'chrome')
-IMAGES_DIR = os.path.join(BASE_DIR, 'src', 'images')
+# Fuera de src/: no se empaquetan con la extensión (src/images/ucursitos.png, la mascota, sí es un recurso de la extensión)
+IMAGES_DIR = os.path.join(BASE_DIR, 'assets', 'readme')
 PROFILE_DIR = os.path.join(LOG_DIR, 'screenshot_profile')  # conserva los ajustes de la extensión
 SOURCES_FILE = os.path.join(LOG_DIR, 'readme_sources.json')
 
@@ -416,7 +417,7 @@ def main():
     parser.add_argument('--no-blur', action='store_true', help='No difuminar nombres ni fotos')
     parser.add_argument('--theme', choices=THEMES + ['cuenta'], default='focus',
                         help='Tema de las capturas, solo en este navegador ("cuenta" usa el tuyo)')
-    parser.add_argument('--dry-run', action='store_true', help='Guardar las imágenes del README en logs, no en src/images')
+    parser.add_argument('--dry-run', action='store_true', help='Guardar las imágenes del README en logs, no en assets/readme')
     parser.add_argument('--url', action='append', default=[], metavar='NOMBRE=URL',
                         help='Página de la que sacar una imagen del README (se puede repetir)')
     args = parser.parse_args()
@@ -483,7 +484,7 @@ def main():
     write_report(out_dir, report, readme_results)
     print(f'\nListo. Reporte en {os.path.join(out_dir, "report.md")}')
     if readme_results and not args.dry_run:
-        print('Revisa los cambios con: git diff --stat src/images')
+        print('Revisa los cambios con: git diff --stat assets/readme')
 
 
 if __name__ == '__main__':
