@@ -61,7 +61,7 @@
     }
 
     async function markUsed() {
-        await UcursedntUtils.Storage.set('gradesExportFirstUse', true);
+        await UcursedntUtils.Flags.setOnce('gradesExportFirstUse');
     }
 
     async function buildToolbar(table) {

@@ -67,14 +67,8 @@
             notificationElement.remove();
         }
 
-        // Add mouseover event for alert
-        let firstHover = await UcursedntUtils.Storage.get("pendingTasksFirstHover") !== true;
-        navigationItem.addEventListener('mouseover', async function() {
-            if (firstHover) {
-                await UcursedntUtils.Storage.set("pendingTasksFirstHover", true); // Mark that the alert has been shown
-                firstHover = false; // Update the local variable to prevent further alerts
-            }
-        });
+        // Logro por interacción: primer hover
+        navigationItem.addEventListener('mouseover', () => UcursedntUtils.Flags.setOnce("pendingTasksFirstHover"));
     }
 
     if (await UcursedntUtils.Settings.isEnabled('pendingTasks')) {

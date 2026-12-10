@@ -32,11 +32,8 @@
             // Redirigir a la nueva URL
             window.location.href = newUrl;
 
-            // Mostrar una alerta la primera vez que se hace clic en el botón
-            let firstClick = await UcursedntUtils.Storage.get("menuBotonFirstClick") !== true;
-            if (firstClick) {
-                await UcursedntUtils.Storage.set("menuBotonFirstClick", true); // Marcar que ya se mostró la alerta
-            }
+            // Logro por interacción: primer clic en el botón
+            await UcursedntUtils.Flags.setOnce("menuBotonFirstClick");
 
         });
 

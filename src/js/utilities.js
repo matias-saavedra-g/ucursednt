@@ -385,7 +385,7 @@
                         : { eyebrow: provider.label, title: 'No se pudo copiar el texto', message: 'Copia el contenido manualmente y pégalo en el asistente.' });
                 }
 
-                await Utils.Storage.set('aiProviderFirstUse', true);
+                await Utils.Flags.setOnce('aiProviderFirstUse');
                 return { provider: provider.label, viaClipboard, copied };
             },
 
@@ -432,7 +432,8 @@
                     file: { name: file.name, type, data }
                 });
 
-                await Utils.Storage.set('aiProviderFirstUse', true);
+                // Solo cuando de verdad se abre el asistente (no si falta el permiso)
+                if (result && result.status === 'attaching') await Utils.Flags.setOnce('aiProviderFirstUse');
                 return Object.assign({ provider: AI.PROVIDERS[id].label }, result);
             }
         },

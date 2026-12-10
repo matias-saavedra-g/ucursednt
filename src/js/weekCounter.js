@@ -412,15 +412,8 @@
 
         updateWeekDisplay(weekSpan, text);
 
-        // 8. Alert configuration
-        let firstHoverScheduleDate = await UcursedntUtils.Storage.get("scheduleDateFirstHover") !== true;
-        async function showAlert() {
-            if (firstHoverScheduleDate) {
-                await UcursedntUtils.Storage.set("scheduleDateFirstHover", true);
-                firstHoverScheduleDate = false;
-            }
-        }
-        weekSpan.addEventListener("mouseover", showAlert);
+        // 8. Logro por interacción: primer hover sobre la semana lectiva
+        weekSpan.addEventListener("mouseover", () => UcursedntUtils.Flags.setOnce("scheduleDateFirstHover"));
     }
 
     // ── Init ─────────────────────────────────────────────────────────────────

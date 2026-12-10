@@ -1,12 +1,7 @@
 (async function() {
     // Logro "Animaciones de Navegación": se marca la primera vez que se pasa el cursor por el menú
-    let discovered = false;
-    async function markDiscovered() {
-        if (discovered) return;
-        discovered = true;
-        if (await UcursedntUtils.Storage.get("navigationAnimationsDiscovered") !== true) {
-            await UcursedntUtils.Storage.set("navigationAnimationsDiscovered", true);
-        }
+    function markDiscovered() {
+        UcursedntUtils.Flags.setOnce("navigationAnimationsDiscovered");
     }
 
     // Function to add macOS dock-like animations to the navigation menu

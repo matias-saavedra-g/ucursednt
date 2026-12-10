@@ -419,9 +419,9 @@
             clearTimeout(saveTimer);
             saveTimer = setTimeout(async () => {
                 await UcursedntUtils.Storage.set(storageKey, stored);
-                await UcursedntUtils.Storage.set('gradesWeightsFirstUse', true);
+                await UcursedntUtils.Flags.setOnce('gradesWeightsFirstUse');
                 if (lastResult && lastResult.C > EPS) {
-                    await UcursedntUtils.Storage.set('gradesSimulatorFirstUse', true);
+                    await UcursedntUtils.Flags.setOnce('gradesSimulatorFirstUse');
                 }
             }, 400);
         }

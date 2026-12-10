@@ -102,9 +102,7 @@
 
             // 4. Attach event listener
             btn.addEventListener('click', async function () {
-                if (await UcursedntUtils.Storage.get("showMoreFirstClick") !== true) {
-                    await UcursedntUtils.Storage.set("showMoreFirstClick", true);
-                }
+                UcursedntUtils.Flags.setOnce("showMoreFirstClick");
                 
                 // Toggle de texto corto y largo
                 const moreText = this.getAttribute('data-more') === "0";

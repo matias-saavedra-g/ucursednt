@@ -85,12 +85,8 @@
 
             section.appendChild(button);
             button.addEventListener("click", async () => {
-                // Add mouseover event for alert
-                let firstClick = await UcursedntUtils.Storage.get("collapsableMenusFirstClick") !== true;
-                if (firstClick) {
-                    await UcursedntUtils.Storage.set("collapsableMenusFirstClick", true); // Mark that the alert has been shown
-                    firstClick = false; // Update the local variable to prevent further alerts
-                }
+                // Logro por interacción: primer clic en un botón de colapsar
+                UcursedntUtils.Flags.setOnce("collapsableMenusFirstClick");
                 
                 // Smooth animation toggle
                 if (content.classList.contains("collapsed")) {

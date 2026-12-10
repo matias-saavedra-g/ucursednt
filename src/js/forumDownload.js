@@ -481,10 +481,7 @@
                 `✓ ${threadCount} hilos, ${postCount} msgs (págs. ${fromVal}–${toVal})`;
 
             // Achievement: first forum download
-            try {
-                const stored = await UcursedntUtils.Storage.get('forumDownloadFirstUse');
-                if (!stored) await UcursedntUtils.Storage.set('forumDownloadFirstUse', true);
-            } catch (_) {}
+            await UcursedntUtils.Flags.setOnce('forumDownloadFirstUse');
         }
 
         cancelBtn.style.display = 'none';

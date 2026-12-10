@@ -69,7 +69,7 @@
     }
 
     async function markUsed() {
-        await UcursedntUtils.Storage.set('membersExportFirstUse', true);
+        await UcursedntUtils.Flags.setOnce('membersExportFirstUse');
     }
 
     function addStyles() {

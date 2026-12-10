@@ -19,15 +19,8 @@
             pdfContainer.children[0].style.maxHeight = "100%";
             pdfContainer.children[0].style.overflow = "auto";
 
-            // Show an alert message only once on hover
-            let firstHover = await UcursedntUtils.Storage.get("resizableFirstHover") !== true;
-
-            pdfContainer.addEventListener("mouseover", async function() {
-                if (firstHover) {
-                    await UcursedntUtils.Storage.set("resizableFirstHover", true);
-                    firstHover = false;
-                }
-            });
+            // Logro por interacción: primer hover sobre el visor redimensionable
+            pdfContainer.addEventListener("mouseover", () => UcursedntUtils.Flags.setOnce("resizableFirstHover"));
         }
     }
 })();

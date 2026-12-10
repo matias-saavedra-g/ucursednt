@@ -82,11 +82,7 @@
             setTimeout(() => { button.style.boxShadow = ''; }, 600);
 
             // Track first click achievement
-            const firstClick = await UcursedntUtils.Storage.get("taskSubmissionSoundFirstClick");
-            if (!firstClick) {
-                await UcursedntUtils.Storage.set("taskSubmissionSoundFirstClick", true);
-                console.log('🏆 Achievement unlocked: First Task Submission Sound!');
-            }
+            await UcursedntUtils.Flags.setOnce("taskSubmissionSoundFirstClick");
         });
 
         button.addEventListener('mouseenter', function() {

@@ -186,7 +186,7 @@
             if (value.startsWith(SYSTEM_PREFIX)) {
                 mode = value.slice(SYSTEM_PREFIX.length);
                 await UcursedntUtils.Storage.set(STORAGE_KEY, { mode });
-                await UcursedntUtils.Storage.set('systemThemeFirstUse', true);
+                await UcursedntUtils.Flags.setOnce('systemThemeFirstUse');
                 await UcursedntUtils.Achievements.unlock('systemThemeFirstUse');
                 clearReloadGuard();
                 applySystemTheme(themesList, mode);
