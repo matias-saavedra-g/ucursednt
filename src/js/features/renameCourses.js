@@ -95,6 +95,28 @@
                 await save();
             }
         });
+
+        // Paleta de comandos (Ctrl+K): abre el mismo editor en línea
+        window.UcursedntCommands?.register({
+            id: 'renameCourses',
+            commands: () => {
+                const button = document.getElementById('ucursednt-rename-btn');
+                if (!button) return [];
+                return [{
+                    id: 'renameCourses:rename', group: 'page', priority: 1,
+                    labels: { es: 'Renombrar este curso', en: 'Rename this course' },
+                    keywords: { es: ['cambiar nombre', 'apodo', 'nombre del curso', 'restaurar nombre'], en: ['change name', 'nickname', 'course name', 'restore name'] },
+                    hint: mappings[path] ? { es: `Ahora: ${mappings[path]}`, en: `Now: ${mappings[path]}` } : '',
+                    icon: { fa: 'fa-regular fa-pencil' },
+                    run: () => {
+                        // Si el editor ya está abierto, el botón está oculto: ir al campo
+                        const input = button.hidden && button.parentElement.querySelector('.ucd-rename-form input');
+                        if (input) window.UcursedntCommands.activate(input, { click: false, focus: true });
+                        else window.UcursedntCommands.activate(button);
+                    }
+                }];
+            }
+        });
     }
 
     if (migrated) await save();

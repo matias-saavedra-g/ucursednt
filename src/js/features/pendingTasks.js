@@ -26,6 +26,26 @@
         }
     }
 
+    // Paleta de comandos (Ctrl+K): Mis Tareas con el número de pendientes, desde cualquier página.
+    // En las páginas del usuario se funde con el módulo "Mis tareas" (mismo enlace).
+    const hash = UcursedntUtils.Ucursos.userHash();
+    if (hash) {
+        window.UcursedntCommands?.register({
+            id: 'pendingTasks',
+            commands: async () => {
+                const pending = await UcursedntUtils.Storage.local.getMigrated(STORAGE_KEY) || 0;
+                return [{
+                    id: 'pendingTasks:open', href: `https://www.u-cursos.cl/usuario/${hash}/tareas_usuario/`,
+                    group: 'extension', priority: pending ? 2 : -2,
+                    labels: { es: 'Tareas pendientes', en: 'Pending homework' },
+                    keywords: { es: ['mis tareas', 'entregas', 'deberes'], en: ['my homework', 'assignments', 'pending tasks', 'to do'] },
+                    hint: pending === 1 ? { es: '1 pendiente', en: '1 pending' } : { es: `${pending} pendientes`, en: `${pending} pending` },
+                    icon: { service: 'tareas_usuario' }
+                }];
+            }
+        });
+    }
+
     const item = document.querySelector('#navigation-wrapper > ul > li.servicio_tareas_usuario');
     if (!item) return;
 

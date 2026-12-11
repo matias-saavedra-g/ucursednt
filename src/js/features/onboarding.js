@@ -72,6 +72,15 @@
             selector: '.ucd-ask-mascot'
         },
         {
+            id: 'commandPalette',
+            feature: 'commandPalette',
+            title: 'Abre la paleta de comandos',
+            hint: 'Pulsa Ctrl+K (⌘K en Mac) o el botón del rayo junto al buscador y escribe: llegas a cualquier módulo, curso o función, como «copiar notas» o «logros», en español o en inglés.',
+            target: '#ucd-cmdk-widget a',
+            on: 'ucd:palette-open',
+            selector: 'dialog.ucd-cmdk'
+        },
+        {
             id: 'settings',
             title: 'Revisa la configuración',
             hint: 'Aquí están todas las funciones: actívalas o desactívalas y elige tu asistente de IA.',
@@ -614,6 +623,7 @@
 
         document.addEventListener('click', onTaskEvent, true);
         document.addEventListener('change', onTaskEvent, true);
+        document.addEventListener('ucd:palette-open', onTaskEvent, true);
 
         // Otra pestaña (o el popup de la extensión) puede iniciar, avanzar o cerrar el recorrido
         browser.storage.onChanged.addListener((changes, area) => {
@@ -637,6 +647,34 @@
         startTour,
         showWhatsNew: async () => showDialog('update', Object.assign(await loadState(), { seenVersion: null }))
     };
+
+    // Paleta de comandos (Ctrl+K): recorrido, novedades e historial de versiones
+    if (window.UcursedntCommands && document.body && document.body.classList.contains('logeado') && !window.opener) {
+        window.UcursedntCommands.register({
+            id: 'onboarding',
+            group: 'extension',
+            commands: () => [
+                {
+                    id: 'onboarding:tour', priority: 0,
+                    labels: { es: 'Hacer el recorrido guiado', en: 'Take the guided tour' },
+                    keywords: { es: ['tutorial', 'ayuda', 'como usar', 'bienvenida', 'repetir recorrido'], en: ['tutorial', 'help', 'how to', 'onboarding', 'welcome'] },
+                    icon: { svg: 'compass' }, run: () => startTour()
+                },
+                {
+                    id: 'onboarding:whats-new', priority: -1,
+                    labels: { es: 'Novedades de esta versión', en: "What's new in this version" },
+                    keywords: { es: ['novedades', 'cambios', 'actualizacion', 'version'], en: ['changes', 'update', 'release notes', 'version'], any: [VERSION] },
+                    icon: { svg: 'sparkles' }, run: () => window.UcursedntOnboarding.showWhatsNew()
+                },
+                {
+                    id: 'onboarding:changelog', priority: -3, hidden: true, noRecent: true,
+                    labels: { es: 'Historial de versiones', en: 'Changelog' },
+                    keywords: { es: ['historial de cambios', 'versiones anteriores'], en: ['version history', 'release notes'] },
+                    icon: { svg: 'map' }, run: () => openChangelogPage()
+                }
+            ]
+        });
+    }
 
     init();
 

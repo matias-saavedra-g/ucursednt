@@ -99,37 +99,37 @@
         const toolbar = document.createElement('div');
         toolbar.id = 'ucd-members-toolbar';
         toolbar.className = 'ucd-toolbar';
-        toolbar.append(
-            UI.toolbarAction({
-                icon: 'fa-regular fa-table', label: 'Copiar tabla',
-                title: 'Copia cargo, número y nombre para pegar en Google Sheets, Excel o LibreOffice Calc',
-                onClick: async () => {
-                    await markUsed();
-                    return UcursedntUtils.DOM.copyToClipboard(Export.toDelimited(tableRows(readMembers(table)), '\t'));
-                }
-            }),
-            UI.toolbarAction({
-                icon: 'fa-regular fa-file-csv', label: 'CSV', title: 'Descarga los integrantes como archivo CSV',
-                onClick: async () => {
-                    const decimal = await Export.getDecimal();
-                    const course = UcursedntUtils.Ucursos.getCourseName() || document.title;
-                    Export.download(
-                        Export.toDelimited(tableRows(readMembers(table)), Export.csvSeparator(decimal)),
-                        `integrantes_${Export.slug(course)}.csv`
-                    );
-                    await markUsed();
-                }
-            }),
-            UI.toolbarAction({
-                icon: 'fa-regular fa-arrows-up-down', label: 'Solo nombres',
-                title: 'Copia todos los nombres en una columna (uno por línea)',
-                onClick: async () => {
-                    await markUsed();
-                    const names = readMembers(table).flatMap(r => r.members.map(m => m.name));
-                    return UcursedntUtils.DOM.copyToClipboard(names.join('\n'));
-                }
-            })
-        );
+        const actions = {};
+        actions.table = UI.toolbarAction({
+            icon: 'fa-regular fa-table', label: 'Copiar tabla',
+            title: 'Copia cargo, número y nombre para pegar en Google Sheets, Excel o LibreOffice Calc',
+            onClick: async () => {
+                await markUsed();
+                return UcursedntUtils.DOM.copyToClipboard(Export.toDelimited(tableRows(readMembers(table)), '\t'));
+            }
+        });
+        actions.csv = UI.toolbarAction({
+            icon: 'fa-regular fa-file-csv', label: 'CSV', title: 'Descarga los integrantes como archivo CSV',
+            onClick: async () => {
+                const decimal = await Export.getDecimal();
+                const course = UcursedntUtils.Ucursos.getCourseName() || document.title;
+                Export.download(
+                    Export.toDelimited(tableRows(readMembers(table)), Export.csvSeparator(decimal)),
+                    `integrantes_${Export.slug(course)}.csv`
+                );
+                await markUsed();
+            }
+        });
+        actions.names = UI.toolbarAction({
+            icon: 'fa-regular fa-arrows-up-down', label: 'Solo nombres',
+            title: 'Copia todos los nombres en una columna (uno por línea)',
+            onClick: async () => {
+                await markUsed();
+                const names = readMembers(table).flatMap(r => r.members.map(m => m.name));
+                return UcursedntUtils.DOM.copyToClipboard(names.join('\n'));
+            }
+        });
+        toolbar.append(actions.table, actions.csv, actions.names);
         // El separador del CSV depende del decimal elegido (coma → ";"), por eso también aquí
         const decimalLabel = await UI.decimalSelect();
         decimalLabel.title = 'Separador del CSV: coma para planillas en inglés, punto y coma para planillas en español';
@@ -171,6 +171,24 @@
                 box.appendChild(link);
             });
             role.cell.appendChild(box);
+        });
+
+        // ── Paleta de comandos (Ctrl+K): las mismas acciones de la barra ──
+        const command = (id, key, es, en, kes, ken, icon) => ({
+            id: `easyCopyMembers:${id}`, labels: { es, en }, keywords: { es: kes, en: ken },
+            hint: { es: 'Integrantes', en: 'Members' }, icon: { fa: icon }, group: 'page', priority: 6,
+            run: () => window.UcursedntCommands.activate(actions[key])
+        });
+        window.UcursedntCommands?.register({
+            id: 'easyCopyMembers',
+            commands: () => (!toolbar.isConnected ? [] : [
+                command('copy', 'table', 'Copiar integrantes para una planilla', 'Copy members for a spreadsheet',
+                    ['copiar tabla', 'lista de curso', 'alumnos', 'excel', 'google sheets'], ['copy table', 'class list', 'roster', 'students', 'excel'], 'fa-regular fa-table'),
+                command('csv', 'csv', 'Descargar integrantes en CSV', 'Download members as CSV',
+                    ['csv', 'archivo', 'exportar'], ['csv', 'file', 'export'], 'fa-regular fa-file-csv'),
+                command('names', 'names', 'Copiar solo los nombres de los integrantes', 'Copy member names only',
+                    ['nombres', 'una por linea', 'columna'], ['names', 'one per line', 'column'], 'fa-regular fa-arrows-up-down')
+            ])
         });
     }
 

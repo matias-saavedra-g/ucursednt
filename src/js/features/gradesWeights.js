@@ -700,6 +700,39 @@
             rebuild();
         });
 
+        // ── Paleta de comandos (Ctrl+K) ──
+        const hint = { es: 'Ponderador de notas', en: 'Grade weights' };
+        window.UcursedntCommands?.register({
+            id: 'gradesWeights',
+            commands: () => (!summary.isConnected ? [] : [
+                {
+                    id: 'gradesWeights:weights', group: 'page', priority: 5, hint,
+                    labels: { es: 'Ponderar notas (pesos)', en: 'Weight grades' },
+                    keywords: { es: ['ponderador', 'ponderar', 'pesos', 'porcentajes', 'nota final', 'promedio ponderado'], en: ['weights', 'weighted average', 'final grade', 'grade calculator', 'percentages'] },
+                    icon: { svg: 'calculator' },
+                    // El primer peso de grupo (o de evaluación) queda listo para escribir
+                    run: () => {
+                        const first = (groupControls[0] && groupControls[0].input) || (itemControls[0] && itemControls[0].weightInput);
+                        window.UcursedntCommands.activate(first || summary, { click: false, focus: !!first });
+                    }
+                },
+                {
+                    id: 'gradesWeights:target', group: 'page', priority: 5, hint,
+                    labels: { es: '¿Cuánto necesito para aprobar?', en: 'What do I need to pass?' },
+                    keywords: { es: ['simulador', 'simular', 'nota para aprobar', 'nota minima', 'examen', 'x'], en: ['simulator', 'simulate', 'passing grade', 'minimum grade', 'exam', 'needed'] },
+                    icon: { svg: 'calculator' },
+                    run: () => window.UcursedntCommands.activate(targetInput, { click: false, focus: true })
+                },
+                {
+                    id: 'gradesWeights:add-group', group: 'page', priority: 0, hidden: true, hint,
+                    labels: { es: 'Agregar sección (examen)', en: 'Add section (exam)' },
+                    keywords: { es: ['nueva seccion', 'examen', 'evaluacion ficticia'], en: ['new section', 'exam', 'fictional grade'] },
+                    icon: { fa: 'fa-regular fa-plus' },
+                    run: () => window.UcursedntCommands.activate(summary.querySelector('.ucd-gw-add-group'))
+                }
+            ])
+        });
+
         mount();
         render();
     }

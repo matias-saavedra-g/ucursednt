@@ -64,6 +64,8 @@
         await UcursedntUtils.Flags.setOnce('gradesExportFirstUse');
     }
 
+    const actions = {};
+
     async function buildToolbar(table) {
         UcursedntUtils.UI.ensureToolbarStyles();
         const UI = UcursedntUtils.UI;
@@ -79,34 +81,56 @@
             return copy(grades.join(separator));
         };
 
-        bar.append(
-            UI.toolbarAction({
-                icon: 'fa-regular fa-table', label: 'Copiar tabla',
-                title: 'Copia grupo, evaluación, fecha y nota para pegar en Google Sheets, Excel o LibreOffice Calc',
-                onClick: async () => {
-                    const decimal = await Export.getDecimal();
-                    await markUsed();
-                    return copy(Export.toDelimited(tableRows(readGrades(table), decimal), '\t'));
-                }
-            }),
-            UI.toolbarAction({
-                icon: 'fa-regular fa-file-csv', label: 'CSV', title: 'Descarga las notas como archivo CSV',
-                onClick: async () => {
-                    const decimal = await Export.getDecimal();
-                    const course = UcursedntUtils.Ucursos.getCourseName() || document.title;
-                    Export.download(
-                        Export.toDelimited(tableRows(readGrades(table), decimal), Export.csvSeparator(decimal)),
-                        `notas_${Export.slug(course)}.csv`
-                    );
-                    await markUsed();
-                }
-            }),
-            UI.toolbarAction({ icon: 'fa-regular fa-plus', label: 'Suma', title: 'Copia las notas como 3.1 + 1.5 + …', onClick: () => onlyGrades(' + ') }),
-            UI.toolbarAction({ icon: 'fa-regular fa-arrows-left-right', label: 'Horizontal', title: 'Copia las notas en una fila (separadas por tabulación)', onClick: () => onlyGrades('\t') }),
-            UI.toolbarAction({ icon: 'fa-regular fa-arrows-up-down', label: 'Vertical', title: 'Copia las notas en una columna (una por línea)', onClick: () => onlyGrades('\n') }),
-            await UI.decimalSelect()
-        );
+        actions.table = UI.toolbarAction({
+            icon: 'fa-regular fa-table', label: 'Copiar tabla',
+            title: 'Copia grupo, evaluación, fecha y nota para pegar en Google Sheets, Excel o LibreOffice Calc',
+            onClick: async () => {
+                const decimal = await Export.getDecimal();
+                await markUsed();
+                return copy(Export.toDelimited(tableRows(readGrades(table), decimal), '\t'));
+            }
+        });
+        actions.csv = UI.toolbarAction({
+            icon: 'fa-regular fa-file-csv', label: 'CSV', title: 'Descarga las notas como archivo CSV',
+            onClick: async () => {
+                const decimal = await Export.getDecimal();
+                const course = UcursedntUtils.Ucursos.getCourseName() || document.title;
+                Export.download(
+                    Export.toDelimited(tableRows(readGrades(table), decimal), Export.csvSeparator(decimal)),
+                    `notas_${Export.slug(course)}.csv`
+                );
+                await markUsed();
+            }
+        });
+        actions.sum = UI.toolbarAction({ icon: 'fa-regular fa-plus', label: 'Suma', title: 'Copia las notas como 3.1 + 1.5 + …', onClick: () => onlyGrades(' + ') });
+        actions.row = UI.toolbarAction({ icon: 'fa-regular fa-arrows-left-right', label: 'Horizontal', title: 'Copia las notas en una fila (separadas por tabulación)', onClick: () => onlyGrades('\t') });
+        actions.column = UI.toolbarAction({ icon: 'fa-regular fa-arrows-up-down', label: 'Vertical', title: 'Copia las notas en una columna (una por línea)', onClick: () => onlyGrades('\n') });
+        bar.append(actions.table, actions.csv, actions.sum, actions.row, actions.column, await UI.decimalSelect());
         return bar;
+    }
+
+    // Paleta de comandos (Ctrl+K): las mismas acciones de la barra, pulsando sus enlaces
+    function registerCommands() {
+        const command = (id, key, es, en, kes, ken, icon, hidden = false) => ({
+            id: `easyCopyGrades:${id}`, labels: { es, en }, keywords: { es: kes, en: ken },
+            hint: { es: 'Notas', en: 'Grades' }, icon: { fa: icon }, group: 'page', hidden, priority: hidden ? 0 : 6,
+            run: () => window.UcursedntCommands.activate(actions[key])
+        });
+        window.UcursedntCommands?.register({
+            id: 'easyCopyGrades',
+            commands: () => (actions.table && actions.table.isConnected ? [
+                command('copy', 'table', 'Copiar notas para una planilla', 'Copy grades for a spreadsheet',
+                    ['copiar tabla', 'excel', 'google sheets', 'calc', 'exportar'], ['copy table', 'excel', 'google sheets', 'export'], 'fa-regular fa-table'),
+                command('csv', 'csv', 'Descargar notas en CSV', 'Download grades as CSV',
+                    ['csv', 'archivo', 'exportar'], ['csv', 'file', 'export'], 'fa-regular fa-file-csv'),
+                command('sum', 'sum', 'Copiar notas como suma', 'Copy grades as a sum',
+                    ['suma', 'mas'], ['sum', 'plus', 'add'], 'fa-regular fa-plus', true),
+                command('row', 'row', 'Copiar notas en una fila', 'Copy grades in a row',
+                    ['horizontal', 'fila', 'tabulado'], ['horizontal', 'row', 'tab separated'], 'fa-regular fa-arrows-left-right', true),
+                command('column', 'column', 'Copiar notas en una columna', 'Copy grades in a column',
+                    ['vertical', 'columna', 'una por linea'], ['vertical', 'column', 'one per line'], 'fa-regular fa-arrows-up-down', true)
+            ] : [])
+        });
     }
 
     // Coloca la barra en el recuadro del ponderador si existe; si no, sobre la tabla
@@ -133,6 +157,7 @@
         if (!readGrades(table).length) return;
         const bar = await buildToolbar(table);
         place(bar, table);
+        registerCommands();
 
         // El ponderador puede montarse después: mover la barra a su recuadro cuando aparezca
         if (!document.querySelector('.ucd-gw-summary .ucd-gw-toolbar')) {

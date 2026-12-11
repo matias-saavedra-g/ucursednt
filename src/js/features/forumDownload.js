@@ -417,6 +417,29 @@
         addStyles();
         UcursedntUtils.UI.ensureSelectStyles();
         buildWidget(totalPages);
+        registerCommands();
+    }
+
+    // Paleta de comandos (Ctrl+K): abre el mismo panel y deja listo el botón "Descargar"
+    function registerCommands() {
+        window.UcursedntCommands?.register({
+            id: 'forumDownload',
+            commands: () => {
+                const widget = document.getElementById('forum-download-widget');
+                if (!widget) return [];
+                return [{
+                    id: 'forumDownload:open', group: 'page', priority: 4,
+                    labels: { es: 'Descargar foro', en: 'Download forum' },
+                    keywords: { es: ['exportar foro', 'guardar hilos', 'txt', 'json', 'csv'], en: ['export forum', 'save threads', 'archive', 'txt', 'json', 'csv'] },
+                    hint: { es: 'TXT, JSON o CSV', en: 'TXT, JSON or CSV' }, icon: { fa: 'fa-regular fa-download' },
+                    run: () => {
+                        const panel = widget.querySelector('#fdt-panel');
+                        if (panel && !panel.classList.contains('open')) widget.querySelector('.fdt-trigger').click();
+                        window.UcursedntCommands.activate(widget.querySelector('#fdt-btn'), { click: false, focus: true });
+                    }
+                }];
+            }
+        });
     }
 
     if (document.readyState === 'loading') {

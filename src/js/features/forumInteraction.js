@@ -181,6 +181,51 @@
         processThreads(threads);
     }
 
+    // Hilo "actual": el único de la página, el único abierto (U-Cursos le pone .activo al
+    // expandirlo, también en el enlace permanente /foro/o/<id>) o el del enlace permanente
+    function currentThread() {
+        const threads = Array.from(document.querySelectorAll(SELECTORS.thread));
+        if (threads.length === 1) return threads[0];
+        const open = threads.filter(thread => thread.classList.contains('activo'));
+        if (open.length === 1) return open[0];
+        const match = location.pathname.match(/\/foro\/o\/(\d+)/) || location.hash.match(/^#mensaje_(\d+)$/);
+        const post = match && document.getElementById(`mensaje_${match[1]}`);
+        return post ? post.closest(SELECTORS.thread) : null;
+    }
+
+    // Paleta de comandos (Ctrl+K): copiar el hilo actual o enviarlo a un asistente, con las
+    // mismas acciones del menú «Funciones IA» de su post raíz
+    function threadCommands() {
+        const thread = currentThread();
+        if (!thread) return [];
+        const root = thread.querySelector(`${SELECTORS.post}.raiz`) || thread.querySelector(SELECTORS.post);
+        const select = root && root.querySelector(':scope > .container > .texto > ul.opciones select.ucd-forum-ai');
+        if (!select) return [];
+        const title = (thread.querySelector('#mensaje-titulo') || {}).textContent || '';
+        const run = action => () => {
+            window.UcursedntCommands.activate(select, { click: false });
+            return runAction(action, root, thread, select);
+        };
+        const commands = [{
+            id: 'forumInteraction:copy-thread', group: 'page', priority: 5, hint: title.trim(),
+            labels: { es: 'Copiar hilo completo', en: 'Copy the whole thread' },
+            keywords: { es: ['copiar post', 'copiar mensajes', 'funciones ia'], en: ['copy post', 'copy messages', 'ai functions'] },
+            icon: { fa: 'fa-regular fa-copy' }, run: run('thread:copy')
+        }];
+        return UcursedntUtils.AI.getSettings().then(settings => commands.concat(
+            Object.entries(UcursedntUtils.AI.PROVIDERS).map(([id, provider]) => ({
+                id: `forumInteraction:send-thread:${id}`, group: 'page', hint: title.trim(),
+                // El asistente por defecto se ve sin escribir; los demás, al buscarlos
+                priority: id === settings.provider ? 4 : 0, hidden: id !== settings.provider,
+                labels: { es: `Enviar hilo a ${provider.label}`, en: `Send thread to ${provider.label}` },
+                keywords: { es: ['preguntar a la ia', 'resumir hilo', 'asistente', 'funciones ia'], en: ['ask ai', 'summarize thread', 'assistant', 'ai functions'], any: [provider.label] },
+                icon: { svg: 'send' }, run: run(`thread:${id}`)
+            }))
+        ));
+    }
+
+    window.UcursedntCommands?.register({ id: 'forumInteraction', commands: () => (enabled ? threadCommands() : []) });
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initializeForumInteraction);
     } else {

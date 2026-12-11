@@ -65,7 +65,7 @@
             : `<span>${icon('lock')} Bloqueado</span>`;
 
         return `
-            <li class="ucd-achievement rarity-${achievement.rarity} ${unlockedAt ? 'is-unlocked' : 'is-locked'}">
+            <li class="ucd-achievement rarity-${achievement.rarity} ${unlockedAt ? 'is-unlocked' : 'is-locked'}" id="logro-${escapeHTML(achievement.id)}">
                 ${medalHTML(achievement)}
                 <h3 class="ucd-achievement-name">${escapeHTML(achievement.name)}</h3>
                 <p class="ucd-achievement-desc">${escapeHTML(achievement.description)}</p>
@@ -136,6 +136,9 @@
             const ofGroup = Pages.UCURSOS_ACTIONS.filter(a => a.group === group.id);
             if (ofGroup.length) page.appendChild(createCategorySection(group.title, group.icon, ofGroup, unlocked));
         });
+
+        // Enlaces de la paleta de comandos a un logro: #logro-<id>
+        Pages.followHash();
     }
 
     await initPage();

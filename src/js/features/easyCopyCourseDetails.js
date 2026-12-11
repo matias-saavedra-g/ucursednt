@@ -45,14 +45,38 @@
         ${HEADER} > h2 > button.ucd-copy-course { font-size: .9em; margin-left: .2em; padding: 2px; }
     `);
 
+    const buttons = {};
     const courseName = UcursedntUtils.Ucursos.getCourseName();
     if (nameElement && courseName) {
         // Se lee al copiar: "Renombrar cursos" puede haber cambiado el nombre mostrado
-        nameElement.appendChild(copyButton('Copiar el nombre del curso', () => UcursedntUtils.Ucursos.getCourseName()));
+        buttons.name = copyButton('Copiar el nombre del curso', () => UcursedntUtils.Ucursos.getCourseName());
+        nameElement.appendChild(buttons.name);
     }
     const courseCode = getCourseCode();
     if (codeElement && courseCode) {
-        codeElement.appendChild(copyButton('Copiar el código del curso', () => courseCode));
+        buttons.code = copyButton('Copiar el código del curso', () => courseCode);
+        codeElement.appendChild(buttons.code);
     }
+
+    // Paleta de comandos (Ctrl+K): pulsa los mismos botones
+    window.UcursedntCommands?.register({
+        id: 'easyCopyCourseDetails',
+        commands: () => [
+            buttons.name && {
+                id: 'easyCopyCourseDetails:name', group: 'page', priority: 1,
+                labels: { es: 'Copiar el nombre del curso', en: 'Copy the course name' },
+                keywords: { es: ['nombre del ramo', 'copiar curso'], en: ['course title', 'copy course'] },
+                hint: UcursedntUtils.Ucursos.getCourseName() || '', icon: { fa: 'fa-regular fa-paste' },
+                run: () => window.UcursedntCommands.activate(buttons.name)
+            },
+            buttons.code && {
+                id: 'easyCopyCourseDetails:code', group: 'page', priority: 1,
+                labels: { es: 'Copiar el código del curso', en: 'Copy the course code' },
+                keywords: { es: ['codigo', 'sigla', 'seccion'], en: ['code', 'section'] },
+                hint: courseCode, icon: { fa: 'fa-regular fa-paste' },
+                run: () => window.UcursedntCommands.activate(buttons.code)
+            }
+        ].filter(Boolean)
+    });
 
 })();

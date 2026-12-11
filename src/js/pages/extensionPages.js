@@ -182,6 +182,9 @@
             #ucd-page .ucd-achievement.is-locked .ucd-rarity { color: var(--ucd-muted); }
             #ucd-page .ucd-achievement-meta .ucd-icon { width: 1em; height: 1em; }
 
+            #ucd-page .ucd-hash-target { outline: 2px solid color-mix(in srgb, currentColor 55%, transparent); outline-offset: 3px; border-radius: .5em; animation: ucd-hash-target 2.4s ease-out; }
+            @keyframes ucd-hash-target { from { background-color: color-mix(in srgb, currentColor 14%, transparent); } }
+
             @media (prefers-reduced-motion: reduce) {
                 #ucd-page * { transition: none !important; animation: none !important; }
             }
@@ -189,10 +192,40 @@
         document.head.appendChild(style);
     }
 
+    // Va al elemento del #hash y lo resalta un momento: los enlaces de la paleta de comandos
+    // (#ucd-feature-<id>, #logro-<id>, secciones). La página se dibuja después de cargar, así que
+    // el navegador no lo hace solo; también responde a hashchange (paleta abierta en la misma página).
+    // prepare(target) puede mostrar el elemento antes (p. ej. limpiar un filtro).
+    function followHash(prepare) {
+        let timer = null;
+        const go = () => {
+            if (location.hash.length < 2) return;
+            let target = null;
+            try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+            if (!target || !target.closest('#ucd-page')) return;
+            if (prepare) prepare(target);
+            const section = target.tagName === 'SECTION';
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ block: section ? 'start' : 'center', behavior: reduce ? 'auto' : 'smooth' });
+            if (section) return;
+            target.classList.remove('ucd-hash-target');
+            void target.offsetWidth;   // reinicia la animación si se repite el mismo destino
+            target.classList.add('ucd-hash-target');
+            clearTimeout(timer);
+            timer = setTimeout(() => target.classList.remove('ucd-hash-target'), 2400);
+            // En una fila de la configuración, el interruptor queda enfocado (Espacio lo cambia)
+            const control = target.querySelector('input, select, button');
+            if (control) control.focus({ preventScroll: true });
+        };
+        window.addEventListener('hashchange', go);
+        go();
+    }
+
     window.UcursedntPages = Object.assign({}, Catalog, {
         escapeHTML,
         preparePage,
-        sectionHeading
+        sectionHeading,
+        followHash
     });
 
 })();

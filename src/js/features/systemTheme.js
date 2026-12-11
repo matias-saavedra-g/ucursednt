@@ -208,6 +208,30 @@
             location.href = entry.link.href;
         });
 
+        // Paleta de comandos (Ctrl+K): elegir un tema es lo mismo que elegirlo en este selector
+        const choose = value => () => {
+            select.value = value;
+            select.dispatchEvent(new Event('change'));
+        };
+        const themeKeywords = { es: ['tema', 'apariencia', 'colores', 'modo oscuro', 'modo claro'], en: ['theme', 'appearance', 'colors', 'dark mode', 'light mode'] };
+        const current = { es: 'Actual', en: 'Current' };
+        window.UcursedntCommands?.register({
+            id: 'systemTheme',
+            commands: () => availableModes.map(themeMode => ({
+                id: `systemTheme:${themeMode}`, group: 'extension', hidden: true, priority: -2,
+                labels: themeMode === 'focus'
+                    ? { es: 'Tema Focus (según el sistema)', en: 'Focus theme (follow system)' }
+                    : { es: 'Tema Clásico (según el sistema)', en: 'Classic theme (follow system)' },
+                keywords: { es: themeKeywords.es.concat('automatico', 'sistema'), en: themeKeywords.en.concat('automatic', 'system') },
+                hint: mode === themeMode ? current : '', icon: { svg: 'contrast' }, run: choose(SYSTEM_PREFIX + themeMode)
+            })).concat(nativeThemes.map(({ theme, label: themeLabel }) => ({
+                id: `systemTheme:native:${theme}`, group: 'extension', hidden: true, priority: -3,
+                labels: { es: `Tema ${themeLabel}`, en: `${themeLabel} theme` },
+                keywords: { es: themeKeywords.es, en: themeKeywords.en, any: [theme.replace(/-/g, ' ')] },
+                hint: !mode && getCurrentTheme(themesList) === theme ? current : '', icon: { svg: 'palette' }, run: choose(theme)
+            })))
+        });
+
         // Reaccionar en vivo cuando el sistema cambia entre claro y oscuro
         darkQuery.addEventListener('change', () => {
             if (mode) applySystemTheme(themesList, mode);

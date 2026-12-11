@@ -149,6 +149,34 @@
             setOpen(false);
         }
 
+        // Paleta de comandos (Ctrl+K): abre el mismo panel; nada se envía hasta pulsar "Abrir en…"
+        window.UcursedntCommands?.register({
+            id: 'aiChatPopup',
+            commands: () => {
+                const name = AI.PROVIDERS[provider.value] ? AI.PROVIDERS[provider.value].label : '';
+                const icon = { image: 'images/ucursitos.png' };
+                const open = withContext => () => {
+                    include.checked = withContext;
+                    privacyNote.hidden = !withContext;
+                    setOpen(true);
+                };
+                return [
+                    {
+                        id: 'aiChatPopup:ask', group: 'extension', priority: 1, icon, hint: name,
+                        labels: { es: 'Preguntar a UCursitos (IA)', en: 'Ask UCursitos (AI)' },
+                        keywords: { es: ['preguntar a la ia', 'asistente', 'chat', 'ucursitos'], en: ['ask ai', 'assistant', 'chat', 'ucursitos'] },
+                        run: open(false)
+                    },
+                    {
+                        id: 'aiChatPopup:ask-page', group: 'extension', priority: 0, icon, hint: name, hidden: true,
+                        labels: { es: 'Preguntar a UCursitos sobre esta página', en: 'Ask UCursitos about this page' },
+                        keywords: { es: ['preguntar a la ia sobre esta pagina', 'resumir pagina', 'explicar', 'contexto'], en: ['ask ai about this page', 'summarize page', 'explain', 'context'] },
+                        run: open(true)
+                    }
+                ];
+            }
+        });
+
         sendBtn.addEventListener('click', send);
         question.addEventListener('keydown', e => {
             if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {

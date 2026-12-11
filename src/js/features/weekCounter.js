@@ -396,6 +396,23 @@
     debug("Checking user settings...");
     if (!await UcursedntUtils.Settings.isEnabled('weekCounter')) return;
 
+    // Paleta de comandos (Ctrl+K): el mismo botón "Contar semanas"
+    window.UcursedntCommands?.register({
+        id: 'weekCounter',
+        commands: () => {
+            const button = document.getElementById('ucursednt-btn-contar-semanas');
+            const week = document.querySelector('.ucursednt-semana-lectiva');
+            if (!button) return [];
+            return [{
+                id: 'weekCounter:recount', group: 'page', priority: 1,
+                labels: { es: 'Volver a contar las semanas lectivas', en: 'Recount teaching weeks' },
+                keywords: { es: ['contar semanas', 'semana lectiva', 'contador de semanas'], en: ['count weeks', 'teaching week', 'week counter'] },
+                hint: week ? week.textContent.trim() : '', icon: { service: 'horario' },
+                run: () => window.UcursedntCommands.activate(button)
+            }];
+        }
+    });
+
     await addCounter();
 
 })();

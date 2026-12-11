@@ -28,6 +28,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
       - [Copia Fácil de Miembros](#copia-fácil-de-miembros)
       - [Copia Fácil de Datos del Curso](#copia-fácil-de-datos-del-curso)
   - [✨ Mejoras de Interfaz y Experiencia de Usuario](#-mejoras-de-interfaz-y-experiencia-de-usuario)
+      - [⚡ Paleta de Comandos (Ctrl+K)](#-paleta-de-comandos-ctrlk)
       - [🖌 Renombrar Cursos](#-renombrar-cursos)
       - [🔍 Filtro Rápido en Navegación (Fuzzy Search)](#-filtro-rápido-en-navegación-fuzzy-search)
       - [💥 Secciones Colapsables](#-secciones-colapsables)
@@ -105,6 +106,16 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ---
 
 ## ✨ Mejoras de Interfaz y Experiencia de Usuario
+
+#### ⚡ Paleta de Comandos (Ctrl+K)
+> Archivos: `commandPalette.js`, `commands.js`, `textMatch.js`
+
+- **Abre cualquier cosa desde el teclado:** Pulsa Ctrl+K (⌘K en Mac) o el botón del rayo junto al buscador de U-Cursos y escribe. Encuentra los módulos y pestañas de la página actual, tus cursos, favoritos, comunidades e instituciones del menú lateral, y atajos a los módulos de tus cursos ("notas máquinas" desde cualquier página).
+- **Funciones de la extensión:** Copiar notas o integrantes para una planilla, descargar CSV, ponderar notas y "¿cuánto necesito para aprobar?", descargar el foro, copiar un hilo o enviarlo a la IA, preguntarle a UCursitos, copiar el nombre o el código del curso, renombrarlo, cambiar el tema, otras realizaciones, tareas pendientes, el recorrido guiado y las novedades. Cada función aparece solo si está activa y aplica a la página.
+- **Configuración y logros:** "ponderador" o "weights" llevan directo a la opción de esa función en la configuración, y el nombre de un logro lleva a su medalla en la página de logros.
+- **Bilingüe:** Busca siempre en español y en inglés, con o sin tildes ("notas" y "grades" llevan al mismo lugar). El idioma principal, que decide qué nombres se muestran, sigue al de U-Cursos o se elige en la configuración.
+- **Atajos que no fallan:** Al visitar un curso se recuerda qué módulos tiene, así los atajos a ese curso solo ofrecen módulos que existen. Para un curso que aún no visitas, solo los que tiene casi todo curso.
+- **Teclado y estilo nativo:** ↑/↓ para moverte, Enter para abrir, Ctrl+Enter en otra pestaña, Esc para cerrar. Recuerda lo último que abriste y sigue el tema de U-Cursos, claro u oscuro.
 
 #### 🖌 Renombrar Cursos
 <img src="assets/readme/renameCourses.png"/>
@@ -233,7 +244,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 > Archivos: `achievementsGen.js`, `moduleButtons.js`, `achievementToast.js`, `ucursosActivity.js`, `catalog.js`, `extensionPages.js`
 
-- **Gamificación:** 75 logros en tres familias: 18 por activar funciones de la extensión, 18 por interactuar con ellas y 39 por hacer lo de siempre en U-Cursos.
+- **Gamificación:** 77 logros en tres familias: 19 por activar funciones de la extensión, 19 por interactuar con ellas y 39 por hacer lo de siempre en U-Cursos.
 - **Logros de U-Cursos:** `ucursosActivity.js` detecta acciones típicas de un estudiante de la U. de Chile, agrupadas en cuatro categorías:
   - **Foros:** entrar al foro de un curso o de la facultad, publicar tu primer mensaje (y 10 más), abrir un hilo con 10 o más respuestas, leer un hilo de compraventa ("Vendo mi TI-Nspire") o uno preguntando por las notas.
   - **Ramos, notas y tareas:** revisar las notas 5 veces el mismo día ("F5 a las Notas"), entregar una tarea (o entregarla entre las 23:00 y las 23:59), abrir Mis Tareas sin pendientes, descargar 10 archivos de material, responder una encuesta, revisar asistencias, historial o Clase Virtual.
@@ -252,7 +263,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 > Archivo: `onboarding.js`
 
 - **Bienvenida:** Al instalar la extensión, U-Cursos muestra un diálogo con lo que hace la extensión, todas sus funciones y las novedades de la versión.
-- **Recorrido guiado:** Un panel flotante propone pasos cortos, casi todos en el foro de uno de tus cursos (copiar un post con Funciones IA, expandir un post largo, abrir Descargar Foro, preguntarle a UCursitos y revisar la configuración). Cada paso se marca solo al hacerlo y resalta el elemento en la página. Se puede saltar un paso o salir en cualquier momento, y repetir desde la configuración o el popup.
+- **Recorrido guiado:** Un panel flotante propone pasos cortos, casi todos en el foro de uno de tus cursos (copiar un post con Funciones IA, expandir un post largo, abrir Descargar Foro, preguntarle a UCursitos, abrir la paleta de comandos y revisar la configuración). Cada paso se marca solo al hacerlo y resalta el elemento en la página. Se puede saltar un paso o salir en cualquier momento, y repetir desde la configuración o el popup.
 - **Novedades al actualizar:** Si ya viste la bienvenida, cada actualización muestra los cambios desde la última versión que viste, leídos desde `changelog.html`. Se desactiva con la opción "Novedades al actualizar".
 - **Estilo nativo:** Usa los componentes de U-Cursos (`.boton`, `div.info`, `div.pill`, `div.porcentaje`) y sigue el tema activo.
 
