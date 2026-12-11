@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+  Afiche de U-Cursedn't para el foro y el módulo de afiches de U-Cursos (1080×1350, 4:5).
+  Para exportarlo a PNG (2160×2700) desde la raíz del repo, con Edge o Chrome:
+    msedge --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1080,1350
+           --screenshot=assets/promo/afiche.png file:///<ruta al repo>/assets/promo/afiche.html
+  Los QR (qr-chrome.svg, qr-firefox.svg) apuntan a las fichas de Chrome Web Store y Firefox Add-ons.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Afiche U-Cursedn't</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; }
+  body {
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    color: #13294b;
+    background: #f4f1ea;
+    position: relative;
+    overflow: hidden;
+  }
+  .top {
+    background: #13294b;
+    color: #fff;
+    padding: 64px 64px 0 64px;
+    height: 450px;
+    position: relative;
+  }
+  .brand { display: flex; align-items: center; gap: 24px; }
+  .brand img { width: 96px; height: 96px; }
+  h1 { font-size: 96px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .sub {
+    margin-top: 44px;
+    font-size: 34px;
+    line-height: 1.3;
+    max-width: 640px;
+    color: #d6deea;
+  }
+  .mascot {
+    position: absolute;
+    right: 48px;
+    bottom: -36px;
+    width: 268px;
+    filter: drop-shadow(0 14px 18px rgba(0,0,0,.25));
+  }
+  .feats {
+    padding: 92px 64px 0 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 48px;
+  }
+  .f { border-left: 6px solid #f39200; padding-left: 20px; }
+  .f h3 { font-size: 30px; font-weight: 700; line-height: 1.15; }
+  .f p { font-size: 21px; line-height: 1.3; color: #4a5a75; margin-top: 4px; }
+  .install {
+    position: absolute;
+    left: 64px; right: 64px; bottom: 92px;
+    background: #fff;
+    border: 3px solid #13294b;
+    border-radius: 26px;
+    padding: 30px 34px;
+    display: flex;
+    align-items: center;
+    gap: 34px;
+  }
+  .install .txt { flex: 1; }
+  .install h2 { font-size: 44px; font-weight: 800; letter-spacing: -.5px; }
+  .install p { margin-top: 10px; font-size: 24px; line-height: 1.4; color: #2c3d5c; }
+  .qr { text-align: center; }
+  .qr img { width: 160px; height: 160px; display: block; }
+  .qr div { margin-top: 10px; font-size: 22px; font-weight: 700; }
+  .qr small { display: block; font-size: 16px; font-weight: 500; color: #6a7891; }
+  .foot {
+    position: absolute;
+    left: 64px; right: 64px; bottom: 34px;
+    font-size: 18px;
+    color: #6a7891;
+  }
+</style>
+</head>
+<body>
+  <section class="top">
+    <div class="brand"><img src="../../src/icons/icon128.png" alt=""><h1>U-Cursedn't</h1></div>
+    <p class="sub">Extensión para Chrome y Firefox que le agrega funciones a U-Cursos y logros que se desbloquean usándolo.</p>
+    <img class="mascot" src="../../src/images/ucursitos.png" alt="">
+  </section>
+
+  <section class="feats">
+    <div class="f"><h3>Ponderador de notas</h3><p>Tu promedio y cuánto necesitas para aprobar.</p></div>
+    <div class="f"><h3>Buscador con Ctrl+K</h3><p>Abre cualquier curso o módulo escribiendo.</p></div>
+    <div class="f"><h3>Copiar notas</h3><p>Notas e integrantes a una planilla o CSV.</p></div>
+    <div class="f"><h3>Preguntar a la IA</h3><p>Envía un hilo del foro a ChatGPT o Claude.</p></div>
+    <div class="f"><h3>Tareas pendientes</h3><p>Cuántas te faltan y la semana lectiva.</p></div>
+    <div class="f"><h3>77 logros</h3><p>Se desbloquean usando U-Cursos.</p></div>
+  </section>
+
+  <section class="install">
+    <div class="txt">
+      <h2>Instalación</h2>
+      <p>Escanea el código de tu navegador, o búscala como U-Cursedn't en su tienda.</p>
+    </div>
+    <div class="qr"><img src="qr-chrome.svg" alt=""><div>Chrome<small>Chrome Web Store</small></div></div>
+    <div class="qr"><img src="qr-firefox.svg" alt=""><div>Firefox<small>Firefox Add-ons</small></div></div>
+  </section>
+
+  <div class="foot">P.D. Es de código abierto: github.com/matias-saavedra-g/ucursednt</div>
+</body>
+</html>
