@@ -75,7 +75,7 @@
         { id: 'forumDownload', group: 'copy', service: 'material_alumnos', name: 'Descargar foro', description: 'Descarga hilos del foro en TXT, JSON o CSV por rango de páginas.',
           achievement: { name: 'Descargador de Foro', rarity: 'rare' } },
 
-        { id: 'forumInteraction', group: 'courses', service: 'foro', name: 'Interacción con foros', description: 'Copia posts e hilos, o envíalos a Claude, ChatGPT, Gemini o Perplexity.',
+        { id: 'forumInteraction', group: 'courses', service: 'foro', name: 'Interacción con foros', description: 'Copia posts e hilos, o envíalos a Claude, ChatGPT, Gemini, Perplexity o Google (Modo IA).',
           achievement: { name: 'Interacción con Foros', rarity: 'rare' } },
         { id: 'materialAI', group: 'courses', service: 'material_docente', name: 'Material docente con IA', description: 'Envía un archivo del material docente, ya adjunto, a Claude, ChatGPT, Gemini o Perplexity.',
           achievement: { name: 'Estudio Asistido', rarity: 'rare' } },
@@ -114,7 +114,7 @@
           achievement: { name: 'Tema según el Sistema', rarity: 'common' } },
         { id: 'footerCredit', group: 'interface', icon: 'heart', name: 'Crédito en el pie de página', description: 'Muestra el crédito del desarrollador al final de cada página.' },
 
-        { id: 'aiChatPopup', group: 'assistant', image: 'images/ucursitos.png', name: 'Preguntar a la IA', description: 'UCursitos abre tu pregunta en Claude, ChatGPT, Gemini o Perplexity, con el contexto de la página si quieres.' },
+        { id: 'aiChatPopup', group: 'assistant', image: 'images/ucursitos.png', name: 'Preguntar a la IA', description: 'UCursitos abre tu pregunta en Claude, ChatGPT, Gemini, Perplexity o Google (Modo IA), con el contexto de la página si quieres.' },
         { id: 'whatsNew', group: 'assistant', icon: 'map', name: 'Novedades al actualizar', description: 'Muestra qué cambió cada vez que la extensión se actualiza. El recorrido guiado se repite desde esta página.' },
 
         // Oculta: no aparece en /ucursednt/ ni en los conteos; se puede apagar con settings.features.easterEggs = false

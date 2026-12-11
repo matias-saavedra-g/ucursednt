@@ -575,7 +575,7 @@
         });
         return rows.concat(
             section('ai', 'ucd-ai', 'Asistente de IA por defecto', 'Default AI assistant',
-                ['claude', 'chatgpt', 'gemini', 'perplexity', 'instrucciones', 'ia'], ['claude', 'chatgpt', 'gemini', 'perplexity', 'instructions', 'ai'], 'send'),
+                ['claude', 'chatgpt', 'gemini', 'perplexity', 'google', 'modo ia', 'instrucciones', 'ia'], ['claude', 'chatgpt', 'gemini', 'perplexity', 'google', 'ai mode', 'instructions', 'ai'], 'send'),
             section('sound', 'ucd-sound', 'Elegir el sonido de entrega', 'Choose the submission sound',
                 ['youtube', 'audio', 'tareas'], ['youtube', 'audio', 'homework'], 'music'),
             section('storage', 'ucd-storage', 'Datos guardados de la extensión', 'Extension stored data',

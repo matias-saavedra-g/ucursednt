@@ -70,7 +70,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - **UCursitos:** La mascota flotante abre un panel donde escribes tu pregunta, eliges el asistente y se abre en una pestaña nueva con el texto ya escrito, usando tu propia sesión. No se necesita API key.
 - **Contexto de la página:** Opcionalmente (casilla desmarcada por defecto) incluye el texto de la página de U-Cursos que estás viendo. Al marcarla se avisa que ese texto viaja en el enlace al asistente.
 - Solo aparece con la sesión iniciada.
-- **Proveedores:** Claude (`claude.ai/new?q=`), ChatGPT (`chatgpt.com/?q=`) y Perplexity reciben el texto en el enlace. Gemini no acepta texto por enlace, así que se copia al portapapeles para pegarlo; lo mismo ocurre con textos muy largos en cualquier proveedor.
+- **Proveedores:** Claude (`claude.ai/new?q=`), ChatGPT (`chatgpt.com/?q=`), Perplexity y Google en Modo IA (`google.com/search?udm=50&q=`) reciben el texto en el enlace; Google (Modo IA) solo sirve para texto, no para adjuntar archivos del material docente. Gemini no acepta texto por enlace, así que se copia al portapapeles para pegarlo; lo mismo ocurre con textos muy largos en cualquier proveedor.
 - **Configuración:** Elige el asistente por defecto y las instrucciones que se anteponen a cada envío desde el menú de configuración.
 
 > El antiguo chat con API de Gemini, el panel lateral y el popup de IA fueron retirados en la versión 26.10.1. Al actualizar, la extensión borra la API key y el historial que tenían guardados.
@@ -148,7 +148,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 > Archivo: `forumInteraction.js`
 
-- **Funciones IA:** Un menú desplegable nativo junto a "Reply" y "Permalink" permite copiar un post o el hilo completo, o enviarlo a Claude, ChatGPT, Gemini o Perplexity para resumirlo o analizarlo.
+- **Funciones IA:** Un menú desplegable nativo junto a "Reply" y "Permalink" permite copiar un post o el hilo completo, o enviarlo a Claude, ChatGPT, Gemini, Perplexity o Google (Modo IA) para resumirlo o analizarlo.
 
 #### 🧮 Ponderador y Simulador de Notas
 > Archivos: `gradesWeights.js`, `gradesMath.js`

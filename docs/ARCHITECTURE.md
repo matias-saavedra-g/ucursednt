@@ -256,7 +256,7 @@ sus clases (`.changelog-section`, `.version-number`, `.version-date`, `.version-
 ## Permisos
 
 `activeTab`, `clipboardWrite`, `storage`, `scripting`; host `*://*.u-cursos.cl/*`; opcionales los
-sitios de Claude, ChatGPT, Gemini y Perplexity (se piden de a uno, al usarlos). **No agregues
+sitios de Claude, ChatGPT, Gemini y Perplexity (se piden de a uno, al usarlos; Google en Modo IA solo recibe texto por enlace y no necesita permiso). **No agregues
 permisos**: Chrome desactiva la extensión hasta que el usuario acepte el aviso nuevo.
 
 ## Easter eggs

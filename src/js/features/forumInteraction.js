@@ -1,6 +1,6 @@
 // forumInteraction.js - Forum interaction features for U-Cursos
 // Agrega a cada post un <select> nativo "Funciones IA" para copiar el post o el hilo,
-// o enviarlo a un asistente web (Claude, ChatGPT, Gemini o Perplexity).
+// o enviarlo a un asistente web (Claude, ChatGPT, Gemini, Perplexity o Google en Modo IA).
 
 (async function() {
     'use strict';

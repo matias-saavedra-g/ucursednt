@@ -154,7 +154,7 @@
             ${Pages.sectionHeading('send', 'Asistentes de IA')}
             <p class="ucd-section-intro">UCursitos y las funciones IA del foro abren tu pregunta en el asistente que elijas, con el texto ya escrito y usando tu propia sesión. No se necesita API key.</p>
             <div class="info">
-                Claude, ChatGPT y Perplexity reciben el texto directamente en el enlace. Gemini no lo permite: el texto se copia al portapapeles para que lo pegues. Lo mismo pasa con textos muy largos en cualquier asistente.
+                Claude, ChatGPT, Perplexity y Google (Modo IA, la búsqueda de Google en modo IA) reciben el texto directamente en el enlace. Gemini no lo permite: el texto se copia al portapapeles para que lo pegues. Lo mismo pasa con textos muy largos en cualquier asistente. Google (Modo IA) solo recibe texto: los archivos del material docente se envían a los demás.
             </div>
             <table class="form big">
                 <tbody>

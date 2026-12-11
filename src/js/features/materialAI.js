@@ -1,6 +1,6 @@
 // materialAI.js - Funciones IA para Material Docente y Material Alumnos
 // Agrega a cada archivo un <select> nativo "Funciones IA" que lo envía adjunto a un asistente
-// web (Claude, ChatGPT, Gemini o Perplexity), sin pasar por la carpeta de descargas.
+// web (Claude, ChatGPT, Gemini o Perplexity; Google Modo IA no, porque requeriría otro permiso), sin pasar por la carpeta de descargas.
 
 (async function() {
     'use strict';
@@ -76,6 +76,8 @@
         const group = document.createElement('optgroup');
         group.label = 'Enviar archivo a';
         Object.entries(UcursedntUtils.AI.PROVIDERS).forEach(([id, provider]) => {
+            // Google (Modo IA) no recibe archivos: adjuntar necesita un permiso de sitio propio
+            if (!UcursedntUtils.AI.canAttach(id)) return;
             group.appendChild(createOption(id, provider.label));
         });
         select.appendChild(group);

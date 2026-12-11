@@ -35,7 +35,7 @@
             id: 'forumAI',
             feature: 'forumInteraction',
             title: 'Copia un post con «Funciones IA»',
-            hint: 'Abre un hilo y, en el menú «Funciones IA» de un post, elige «Copiar post». Desde ahí también puedes enviarlo a Claude, ChatGPT, Gemini o Perplexity.',
+            hint: 'Abre un hilo y, en el menú «Funciones IA» de un post, elige «Copiar post». Desde ahí también puedes enviarlo a Claude, ChatGPT, Gemini, Perplexity o Google (Modo IA).',
             forum: true,
             target: 'select.ucd-forum-ai',
             on: 'change',

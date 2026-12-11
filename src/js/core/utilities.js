@@ -487,6 +487,14 @@
         // En vez de llamar a una API, abre el asistente en una pestaña nueva con el
         // prompt ya escrito (parámetro ?q=). Si el proveedor no acepta prompt por URL,
         // o el texto es demasiado largo para una URL, se copia al portapapeles.
+        //
+        // Cómo recibe cada proveedor el texto por enlace:
+        //   - `url` + `param`: se arma `${url}?${param}=<prompt>`.
+        //   - `template`: URL con `%s` donde va el prompt (para URLs que ya traen su propia
+        //     consulta, como Google). `url` queda como página a abrir si hay que pegar el texto.
+        //   - sin ninguno (Gemini): no acepta texto por enlace, siempre se copia.
+        // `maxUrlLength` reemplaza a `MAX_URL_LENGTH` para ese proveedor. `attach: false` lo
+        // excluye de adjuntar archivos (eso pide un permiso de sitio que no se puede agregar).
         AI: {
             SETTINGS_KEY: 'aiProviderSettings',
             MAX_URL_LENGTH: 7500,
@@ -495,7 +503,14 @@
                 claude: { label: 'Claude', url: 'https://claude.ai/new', param: 'q' },
                 chatgpt: { label: 'ChatGPT', url: 'https://chatgpt.com/', param: 'q' },
                 gemini: { label: 'Gemini', url: 'https://gemini.google.com/app', param: null },
-                perplexity: { label: 'Perplexity', url: 'https://www.perplexity.ai/search', param: 'q' }
+                perplexity: { label: 'Perplexity', url: 'https://www.perplexity.ai/search', param: 'q' },
+                google: {
+                    label: 'Google (Modo IA)',
+                    url: 'https://www.google.com/search?udm=50',
+                    template: 'https://www.google.com/search?udm=50&q=%s',
+                    maxUrlLength: 4000,
+                    attach: false
+                }
             },
 
             DEFAULT_INSTRUCTIONS: 'Te comparto contenido de U-Cursos, la plataforma docente de la Universidad de Chile. Respóndeme en español de Chile, de forma clara y concisa.',
@@ -513,6 +528,28 @@
                 return instructions && instructions.trim() ? `${instructions.trim()}\n\n${text}` : text;
             },
 
+            // ¿Este proveedor recibe el texto en el enlace?
+            acceptsLink: function(provider) {
+                return Boolean(provider.template || provider.param);
+            },
+
+            // ¿Se le puede adjuntar un archivo? (necesita un permiso de sitio propio)
+            canAttach: function(providerId) {
+                const provider = window.UcursedntUtils.AI.PROVIDERS[providerId];
+                return Boolean(provider) && provider.attach !== false;
+            },
+
+            // URL que abre el asistente con el prompt ya escrito, o null si no corresponde
+            // (no acepta texto por enlace o el enlace queda demasiado largo)
+            buildUrl: function(provider, prompt) {
+                const AI = window.UcursedntUtils.AI;
+                let candidate = null;
+                if (provider.template) candidate = provider.template.split('%s').join(encodeURIComponent(prompt));
+                else if (provider.param) candidate = `${provider.url}?${provider.param}=${encodeURIComponent(prompt)}`;
+                if (candidate === null) return null;
+                return candidate.length <= (provider.maxUrlLength || AI.MAX_URL_LENGTH) ? candidate : null;
+            },
+
             // Debe llamarse desde un gesto del usuario (click, change) para que el navegador permita abrir la pestaña
             send: async function(providerId, text) {
                 const Utils = window.UcursedntUtils;
@@ -521,15 +558,9 @@
                 const provider = AI.PROVIDERS[providerId] || AI.PROVIDERS[settings.provider];
                 const prompt = AI.buildPrompt(text, settings.instructions);
 
-                let url = provider.url;
-                let viaClipboard = true;
-                if (provider.param) {
-                    const candidate = `${provider.url}?${provider.param}=${encodeURIComponent(prompt)}`;
-                    if (candidate.length <= AI.MAX_URL_LENGTH) {
-                        url = candidate;
-                        viaClipboard = false;
-                    }
-                }
+                const linked = AI.buildUrl(provider, prompt);
+                const url = linked || provider.url;
+                const viaClipboard = linked === null;
 
                 // Copiar antes de abrir: con la pestaña nueva enfocada el portapapeles ya no está disponible
                 let copied = false;
@@ -539,7 +570,7 @@
 
                 if (viaClipboard) {
                     Utils.UI.toast(copied
-                        ? { eyebrow: provider.label, title: 'Texto copiado al portapapeles', message: provider.param
+                        ? { eyebrow: provider.label, title: 'Texto copiado al portapapeles', message: AI.acceptsLink(provider)
                             ? `Es muy largo para enviarlo directo. Pégalo en ${provider.label} con Ctrl+V.`
                             : `${provider.label} no acepta texto por enlace. Pégalo con Ctrl+V.` }
                         : { eyebrow: provider.label, title: 'No se pudo copiar el texto', message: 'Copia el contenido manualmente y pégalo en el asistente.' });
@@ -567,7 +598,9 @@
                 const Utils = window.UcursedntUtils;
                 const AI = Utils.AI;
                 const settings = await AI.getSettings();
-                const id = AI.PROVIDERS[providerId] ? providerId : settings.provider;
+                // Solo los asistentes con permiso de sitio reciben archivos; si el elegido (o el
+                // predeterminado) es solo de texto, como Google, se usa Claude
+                const id = [providerId, settings.provider].find(candidate => AI.canAttach(candidate)) || 'claude';
 
                 const response = await fetch(file.url, { credentials: 'include' });
                 if (!response.ok) throw new Error(`No se pudo descargar el archivo (HTTP ${response.status})`);
