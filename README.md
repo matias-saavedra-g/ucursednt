@@ -27,6 +27,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
       - [Copia Fácil de Notas](#copia-fácil-de-notas)
       - [Copia Fácil de Miembros](#copia-fácil-de-miembros)
       - [Copia Fácil de Datos del Curso](#copia-fácil-de-datos-del-curso)
+      - [📥 Descargar Foro](#-descargar-foro)
   - [✨ Mejoras de Interfaz y Experiencia de Usuario](#-mejoras-de-interfaz-y-experiencia-de-usuario)
       - [⚡ Paleta de Comandos (Ctrl+K)](#-paleta-de-comandos-ctrlk)
       - [🖌 Renombrar Cursos](#-renombrar-cursos)
@@ -34,6 +35,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
       - [💥 Secciones Colapsables](#-secciones-colapsables)
       - [🔄 Autocarga de Páginas (Infinite Scroll)](#-autocarga-de-páginas-infinite-scroll)
       - [💬 Interacción con Foros](#-interacción-con-foros)
+      - [📚 Material Docente con IA](#-material-docente-con-ia)
       - [🧮 Ponderador y Simulador de Notas](#-ponderador-y-simulador-de-notas)
       - [📖 Recortar Texto Largo ("Mucho Texto")](#-recortar-texto-largo-mucho-texto)
       - [📐 Redimensionar Vista Previa de PDF](#-redimensionar-vista-previa-de-pdf)
@@ -41,6 +43,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
       - [✍️ Autocompletar Tareas](#️-autocompletar-tareas)
       - [✨ Animaciones de Navegación](#-animaciones-de-navegación)
       - [🌓 Tema según el Sistema](#-tema-según-el-sistema)
+      - [❤️ Crédito en el Pie de Página](#️-crédito-en-el-pie-de-página)
   - [🔔 Notificaciones y Atajos](#-notificaciones-y-atajos)
       - [Notificación de Tareas y Pendientes](#notificación-de-tareas-y-pendientes)
       - [📆 Contador de Semanas Inteligente](#-contador-de-semanas-inteligente)
@@ -63,7 +66,11 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 # Funcionalidades
 
 ## 🤖 Preguntar a la IA (Claude, ChatGPT, Gemini, Perplexity)
-<img src="src/images/ucursitos.png" width="200"/>
+<img src="src/images/ucursitos.png" width="120"/>
+
+<img src="assets/readme/askAI.gif"/>
+
+> 📍 **Dónde:** la mascota UCursitos, abajo a la derecha de cualquier página de U-Cursos con la sesión iniciada.
 
 > Archivos: `askAI.js`, `utilities.js` (`UcursedntUtils.AI`)
 
@@ -82,6 +89,8 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### Copia Fácil de Notas
 <img src="assets/readme/easyCopyGrades.png"/>
 
+> 📍 **Dónde:** **Notas y Acta** de cada curso, en el recuadro sobre la tabla de notas.
+
 > Archivo: `easyCopyGrades.js`
 
 - **Copiar tabla** (grupo, evaluación, fecha y nota) para pegar directo en Google Sheets, Excel o LibreOffice Calc, o descargarla en **CSV**.
@@ -91,6 +100,8 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### Copia Fácil de Miembros
 <img src="assets/readme/easyCopyMembers.png"/>
 
+> 📍 **Dónde:** **Integrantes** de cada curso: la barra sobre la tabla y los íconos ↔ ↕ en cada cargo.
+
 > Archivo: `easyCopyMembers.js`
 
 - Barra sobre la tabla para **copiar la tabla** (cargo, número y nombre) para una planilla, descargarla en **CSV** o copiar solo los nombres.
@@ -99,15 +110,30 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### Copia Fácil de Datos del Curso
 <img src="assets/readme/easyCopyCourseDetails.png"/>
 
+> 📍 **Dónde:** el encabezado de cualquier página de un curso, junto al nombre y al código.
+
 > Archivo: `easyCopyCourseDetails.js`
 
 - Añade un botón de copiado rápido junto al nombre y código del curso para pegarlos fácilmente donde necesites.
+
+#### 📥 Descargar Foro
+<img src="assets/readme/forumDownload.png"/>
+
+> 📍 **Dónde:** el enlace **Descargar Foro** sobre la lista de hilos, en el foro de un curso, una comunidad o la facultad.
+
+> Archivo: `forumDownload.js`
+
+- Descarga los hilos del foro por rango de páginas, en **TXT**, **JSON** o **CSV**, con una barra de progreso y la opción de cancelar.
 
 ---
 
 ## ✨ Mejoras de Interfaz y Experiencia de Usuario
 
 #### ⚡ Paleta de Comandos (Ctrl+K)
+<img src="assets/readme/commandPalette.gif"/>
+
+> 📍 **Dónde:** en cualquier página de U-Cursos: pulsa **Ctrl+K** (⌘K en Mac) o el botón del rayo junto al buscador.
+
 > Archivos: `commandPalette.js`, `commands.js`, `textMatch.js`
 
 - **Abre cualquier cosa desde el teclado:** Pulsa Ctrl+K (⌘K en Mac) o el botón del rayo junto al buscador de U-Cursos y escribe. Encuentra los módulos y pestañas de la página actual, tus cursos, favoritos, comunidades e instituciones del menú lateral, y atajos a los módulos de tus cursos ("notas máquinas" desde cualquier página).
@@ -118,7 +144,9 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - **Teclado y estilo nativo:** ↑/↓ para moverte, Enter para abrir, Ctrl+Enter en otra pestaña, Esc para cerrar. Recuerda lo último que abriste y sigue el tema de U-Cursos, claro u oscuro.
 
 #### 🖌 Renombrar Cursos
-<img src="assets/readme/renameCourses.png"/>
+<img src="assets/readme/renameCourses.gif"/>
+
+> 📍 **Dónde:** el botón **Renombrar** bajo el nombre del curso, en cualquier página del curso.
 
 > Archivo: `renameCourses.js`
 
@@ -126,12 +154,18 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - El botón "Renombrar" aparece en las páginas de cada curso; el nombre nuevo se ve en el encabezado, el título de la pestaña y el menú lateral, y "Restaurar nombre" vuelve al original.
 
 #### 🔍 Filtro Rápido en Navegación (Fuzzy Search)
+<img src="assets/readme/fuzzySearch.gif"/>
+
+> 📍 **Dónde:** el campo **Filtrar…** sobre el título de cada módulo, en las páginas de cursos, comunidades y las tuyas.
+
 > Archivos: `fuzzySearchHelper.js`, `fuzzySearch.js`
 
 - **Búsqueda Difusa:** Se añade un campo "Filtrar…" con el estilo nativo de U-Cursos al inicio de la navegación de cada curso y de tus páginas de usuario. Filtra al instante la barra de módulos (por nombre, iniciales como "mdo" → Material Docente, o el nombre en español o inglés) y los listados de la página: hilos del foro, archivos del material, integrantes, notas, cursos y estrellas. No importan las tildes ni las mayúsculas ("dias" encuentra "días"); en los listados cada palabra que escribes debe ser el comienzo de una palabra del elemento, y el título de cada grupo de una tabla cuenta para sus filas ("aux 2" encuentra "Auxiliar 2" dentro de "Auxiliares"). Lo que se carga después (páginas siguientes, respuestas) también se filtra, y `Esc` borra el filtro.
 
 #### 💥 Secciones Colapsables
-<img src="assets/readme/collapsableMenus.png"/>
+<img src="assets/readme/collapsableMenus.gif"/>
+
+> 📍 **Dónde:** el menú lateral (se abre al pasar el cursor por el borde izquierdo): el botón − / + junto al título de cada sección.
 
 > Archivo: `collapsableMenus.js`
 
@@ -139,6 +173,10 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Las secciones que crecen después de cargar (por ejemplo, con insignias) ya no quedan recortadas.
 
 #### 🔄 Autocarga de Páginas (Infinite Scroll)
+<img src="assets/readme/autoPreload.gif"/>
+
+> 📍 **Dónde:** al llegar al final de un foro o del historial de un curso: la paginación se atenúa mientras carga y los hilos de la página siguiente aparecen debajo.
+
 > Archivo: `autoPreload.js`
 
 - **Infinite Scroll:** Detecta mediante un `IntersectionObserver` cuándo te aproximas al final del historial de un curso o un foro. Carga de manera asíncrona (1 por 1) las siguientes páginas, previniendo duplicaciones o sobrecargas y respetando la codificación nativa (UTF-8/ISO-8859-1) para tildes y eñes. Los nuevos elementos se incorporan en tiempo real al Filtro Rápido.
@@ -146,11 +184,26 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### 💬 Interacción con Foros
 <img src="assets/readme/forumInteraction.png"/>
 
+> 📍 **Dónde:** el menú **Funciones IA** junto a "Responder" en cada post del foro (abre un hilo para verlo).
+
 > Archivo: `forumInteraction.js`
 
 - **Funciones IA:** Un menú desplegable nativo junto a "Reply" y "Permalink" permite copiar un post o el hilo completo, o enviarlo a Claude, ChatGPT, Gemini, Perplexity o Google (Modo IA) para resumirlo o analizarlo.
 
+#### 📚 Material Docente con IA
+<img src="assets/readme/materialAI.png"/>
+
+> 📍 **Dónde:** el menú **Funciones IA** bajo cada archivo de **Material Docente** y **Material Alumnos**.
+
+> Archivo: `materialAI.js`
+
+- Envía un archivo del material, ya adjunto, a Claude, ChatGPT, Gemini o Perplexity, sin pasar por la carpeta de descargas. Antes de enviar, la extensión pide permiso para el sitio del asistente.
+
 #### 🧮 Ponderador y Simulador de Notas
+<img src="assets/readme/gradesWeights.gif"/>
+
+> 📍 **Dónde:** **Notas y Acta** de cada curso: las columnas **Simular** y **Peso**, y el recuadro con la nota final sobre la tabla.
+
 > Archivos: `gradesWeights.js`, `gradesMath.js`
 
 - Agrega una columna **Peso** a la tabla de notas y un campo **Peso del grupo** en cada grupo de evaluaciones (Casos prácticos, Tareas, Test...).
@@ -162,20 +215,28 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Los pesos y la simulación se guardan por curso.
 
 #### 📖 Recortar Texto Largo ("Mucho Texto")
-<img src="assets/readme/muchoTexto.png"/>
+<img src="assets/readme/muchoTexto.gif"/>
+
+> 📍 **Dónde:** los posts largos de cualquier foro: haz clic en **Es Mucho Texto** para leerlo completo.
 
 > Archivo: `muchoTexto.js`
 
 - Oculta automáticamente los posts de foros que son muy largos detrás de un botón "Mucho Texto", manteniendo la interfaz más limpia y legible.
 
 #### 📐 Redimensionar Vista Previa de PDF
-<img src="assets/readme/resizePreviewPDF.png"/>
+<img src="assets/readme/resizePreviewPDF.gif"/>
+
+> 📍 **Dónde:** la vista previa de un PDF en **Material Docente**: arrastra la esquina inferior derecha del visor.
 
 > Archivo: `resizePreviewPDF.js`
 
 - Permite ajustar verticalmente el tamaño del visor de PDF, ideal para aprovechar mejor el espacio en pantallas verticales.
 
 #### 🔊 Sonido de Entrega de Tareas
+<img src="assets/readme/taskSubmissionSound.png"/>
+
+> 📍 **Dónde:** suena al volver a la lista de tareas tras entregar una. En la configuración (`/ucursednt/`) puedes probar el sonido o elegir un video de YouTube.
+
 > Archivo: `taskSubmissionSound.js`
 
 - Suena una breve confirmación al entregar una tarea (en la página a la que U-Cursos te lleva después de entregar).
@@ -183,6 +244,10 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Si el navegador bloquea el audio, se muestra un aviso en su lugar. Si la entrega falla, no suena.
 
 #### ✍️ Autocompletar Tareas
+<img src="assets/readme/tareaPrefill.png"/>
+
+> 📍 **Dónde:** el formulario de entrega en el detalle de una tarea abierta. Viene desactivada: actívala en la configuración (`/ucursednt/`).
+
 > Archivo: `tareaPrefill.js`
 
 - Rellena automáticamente el tiempo invertido y un comentario base al abrir el formulario de entrega de una tarea.
@@ -194,11 +259,17 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### ✨ Animaciones de Navegación
 <img src="assets/readme/navigationAnimations.gif"/>
 
+> 📍 **Dónde:** la barra de módulos de cada curso y el menú lateral: pasa el cursor por encima.
+
 > Archivo: `navigationAnimations.js`
 
 - Añade un efecto de magnificación al estilo del Dock de macOS a la barra de módulos y al menú lateral: los ítems se escalan suavemente al pasar el cursor. Se omite si tu sistema pide reducir el movimiento.
 
 #### 🌓 Tema según el Sistema
+<img src="assets/readme/systemTheme.png"/>
+
+> 📍 **Dónde:** el selector **Tema** en el pie de cada página de U-Cursos.
+
 > Archivo: `systemTheme.js`
 
 - Reemplaza la lista de temas del pie de página de U-Cursos por un menú desplegable que agrega **Focus (Sistema)** y **Clásico (Sistema)** a los cuatro temas nativos.
@@ -207,12 +278,23 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 - Elegir manualmente cualquier tema nativo (Focus, Focus Oscuro, Claro, Oscuro) desactiva el modo automático.
 - Se puede activar o desactivar desde el menú de configuración de la extensión.
 
+#### ❤️ Crédito en el Pie de Página
+<img src="assets/readme/footerCredit.png"/>
+
+> 📍 **Dónde:** al final de cada página de U-Cursos, bajo los enlaces del pie.
+
+> Archivo: `footerCredit.js`
+
+- Agrega el crédito del desarrollador al pie de página. Se puede desactivar desde la configuración.
+
 ---
 
 ## 🔔 Notificaciones y Atajos
 
 #### Notificación de Tareas y Pendientes
 <img src="assets/readme/pendingTasks.png"/> <img src="assets/readme/pendingNotifications.png"/>
+
+> 📍 **Dónde:** el módulo **Mis Tareas** y los títulos de las secciones del menú lateral (Favoritos, Cursos, Comunidades, Instituciones).
 
 > Archivos: `pendingTasks.js`, `pendingNotifications.js`
 
@@ -221,6 +303,8 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### 📆 Contador de Semanas Inteligente
 <img src="assets/readme/weekCounter.png"/>
 
+> 📍 **Dónde:** **Horario** (el tuyo o el de un curso), bajo la semana que estás viendo. "Contar semanas" vuelve a calcularla.
+
 > Archivo: `weekCounter.js`
 
 - **Precisión Multi-vista:** Muestra el número de la semana lectiva actual en las 4 pestañas de horario (Agenda, Día, Semana y Mes) extrayendo la fecha de manera segura. Resuelve errores para usuarios con días libres o clases en fines de semana mediante un escaneo exhaustivo de la cuadrícula, y persiste localmente la información por semestre para cargas instantáneas.
@@ -228,11 +312,17 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### 🔘 Otras Realizaciones del Curso
 <img src="assets/readme/otrasRealizaciones.png"/>
 
+> 📍 **Dónde:** el último ítem de la barra de módulos de cada curso.
+
 > Archivo: `otrasRealizaciones.js`
 
 - Agrega un atajo en el menú de cada curso para acceder rápidamente a la página de "Otras Realizaciones".
 
 #### ✔ Ventana Emergente de Calificaciones
+<img src="assets/readme/popupGrading.png"/>
+
+> 📍 **Dónde:** **Notas y Acta**, en los enlaces al historial de cada evaluación (visibles para quienes editan calificaciones). Se activa o desactiva en la configuración.
+
 > Archivo: `popupGrading.js`
 
 - Abre el historial de calificaciones en una ventana emergente en lugar de redirigirte a otra página.
@@ -241,6 +331,10 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 
 ## 🏆 Sistema de Logros
 <img src="assets/readme/achievementsGen.png"/>
+
+<img src="assets/readme/achievementToast.gif"/>
+
+> 📍 **Dónde:** el módulo **Logros** en tus páginas de usuario (`/logros/`), y el aviso abajo a la derecha al desbloquear uno.
 
 > Archivos: `achievementsGen.js`, `moduleButtons.js`, `achievementToast.js`, `ucursosActivity.js`, `catalog.js`, `extensionPages.js`
 
@@ -259,6 +353,11 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ---
 
 ## 🗺️ Recorrido Guiado y Novedades
+<img src="assets/readme/onboarding.gif"/>
+
+<img src="assets/readme/whatsNew.png" width="480"/>
+
+> 📍 **Dónde:** el panel **Recorrido** arriba a la derecha (se repite desde la configuración o el popup) y el diálogo de novedades al actualizar.
 
 > Archivo: `onboarding.js`
 
@@ -270,7 +369,9 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 ---
 
 ## ⚙️ Menú de Configuración
-<img src="assets/readme/menuGen.png"/>
+<img src="assets/readme/menuGen.gif"/>
+
+> 📍 **Dónde:** el módulo **U-Cursedn't** en tus páginas de usuario (`/ucursednt/`), o el popup de la extensión.
 
 > Archivos: `menuGen.js`, `moduleButtons.js`, `extensionPages.js`
 
@@ -341,15 +442,15 @@ python -m playwright install chromium
 python scripts/build.py
 python scripts/screenshot_ucursos.py                          # crawl + imágenes del README
 python scripts/screenshot_ucursos.py --only readme            # solo las páginas guardadas, sin crawl
-python scripts/screenshot_ucursos.py --only readme --images muchoTexto --url muchoTexto=https://www.u-cursos.cl/...
+python scripts/screenshot_ucursos.py --only readme --images forumInteraction --url forumInteraction=https://www.u-cursos.cl/...
 ```
 
 - La URL de donde salió cada imagen queda en `scripts/logs/readme_sources.json` (ignorado por git, porque incluye tu id de usuario). `--only readme` abre solo esas páginas y las fijas (`/logros/`, `/ucursednt/`, la portada), con el recorte y el difuminado de cada imagen. `--url NOMBRE=URL` fija a mano la página de una imagen.
 
 - Las capturas usan el tema Focus claro solo en ese navegador (`--theme focus-dark`, `classic`, `classic-dark` o `cuenta`); tu preferencia en U-Cursos no cambia.
-- Difumina nombres y fotos de otras personas (`--no-blur` lo desactiva) y oculta los avisos de logros.
+- Difumina tu nombre y los nombres y fotos de otras personas (`--no-blur` lo desactiva), oculta los avisos de logros y reemplaza tus notas por notas inventadas antes de que la extensión las lea, así el ponderador también calcula sobre valores falsos (`--real-grades` lo desactiva).
 - Si una imagen no se puede generar (por ejemplo, no tienes tareas pendientes para `pendingTasks.png`), se conserva la anterior y el motivo queda en `scripts/logs/ucursos_screens_<fecha>/report.md`.
-- `navigationAnimations.gif` no se regenera. Revisa los cambios con `git diff --stat assets/readme` antes de hacer commit.
+- El script solo regenera las capturas estáticas de páginas (notas, integrantes, encabezado del curso, Funciones IA del foro, horario, menú de módulos, insignias, logros). Los GIF y las capturas que necesitan abrir un menú o un diálogo (`forumDownload`, `materialAI`, `systemTheme`, `footerCredit`, `whatsNew`, `tareaPrefill`, `popupGrading`, `taskSubmissionSound`) se graban a mano en un navegador con la extensión, con las mismas reglas: solo lectura, nombres y fotos de otras personas difuminados. Revisa los cambios con `git diff --stat assets/readme` antes de hacer commit.
 
 ---
 
