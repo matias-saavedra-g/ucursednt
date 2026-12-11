@@ -13,8 +13,8 @@ Uso:
     python scripts/screenshot_ucursos.py                 # crawl + capturas del README
     python scripts/screenshot_ucursos.py --only readme   # solo las páginas guardadas del README
     python scripts/screenshot_ucursos.py --only crawl --max-pages 120
-    python scripts/screenshot_ucursos.py --images menuGen achievementsGen
-    python scripts/screenshot_ucursos.py --only readme --images muchoTexto --url muchoTexto=https://www.u-cursos.cl/...
+    python scripts/screenshot_ucursos.py --images weekCounter achievementsGen
+    python scripts/screenshot_ucursos.py --only readme --images forumInteraction --url forumInteraction=https://www.u-cursos.cl/...
     python scripts/screenshot_ucursos.py --cookies scripts/logs/ucursos_cookies.json
     python scripts/screenshot_ucursos.py --dry-run       # no toca assets/readme/
     python scripts/screenshot_ucursos.py --theme focus-dark  # tema de las capturas (por defecto Focus claro)
@@ -29,7 +29,8 @@ readme_sources.json. Después, --only readme abre solo esas páginas (y las fija
 sin recorrer nada. --url NOMBRE=URL fija a mano la página de una imagen y también se guarda.
 El archivo está en scripts/logs/ (ignorado por git) porque las URLs incluyen tu id de usuario.
 
-Por defecto difumina nombres y fotos de otras personas (--no-blur para desactivarlo).
+Por defecto difumina tu nombre y los nombres y fotos de otras personas (--no-blur para desactivarlo)
+y reemplaza tus notas por notas inventadas (--real-grades para desactivarlo).
 Revisa las imágenes con `git diff` antes de hacer commit: salen de tu cuenta real.
 """
 
@@ -64,9 +65,32 @@ VIEWPORT = {'width': 1280, 'height': 900}
 
 # Elementos con datos de otras personas que se difuminan en las capturas
 BLUR_CSS = """
-a.usuario, .autor .usuario, .sticky h2 a.usuario, #widget_perfil h1, #widget_perfil img,
+a.perfil h1, a.usuario, .autor .usuario, .sticky h2 a.usuario, #widget_perfil h1, #widget_perfil img,
 td.objetoflex.string.responsive-main h1, td.objetoflex img, .msg img.foto, .autor img, img.avatar {
     filter: blur(5px) !important;
+}
+"""
+
+# Notas inventadas: en "Notas y Acta" reemplaza cada nota real antes de que corran los content scripts
+# (document_end), así el ponderador y el simulador calculan sobre valores falsos. U-Cursos agrega las
+# clases de las celdas después, por eso se busca "td h1.strong span" en readyState "interactive".
+FAKE_GRADES_JS = """
+if (/\\/notas\\//.test(location.pathname)) {
+    document.addEventListener('readystatechange', () => {
+        if (document.readyState !== 'interactive') return;
+        const fake = ['3.4', '3.4', '2.8', '4.1', '4.5', '4.5', '3.9', '5.0', '3.9', '4.2'];
+        let i = 0;
+        for (const tr of document.querySelectorAll('table tbody tr')) {
+            const cell = tr.querySelector('td h1.strong span');
+            if (!cell || !/^\\d[.,]\\d$/.test(cell.textContent.trim())) continue;
+            const real = cell.textContent.trim();
+            const value = fake[i++ % fake.length];
+            cell.textContent = value;
+            cell.className = parseFloat(value) < 4 ? 'wrong' : '';
+            tr.querySelectorAll('dl.detalle').forEach(el => el.replaceChildren());
+            tr.querySelectorAll('input[name=mensaje]').forEach(el => { el.value = el.value.replace(real, value); });
+        }
+    });
 }
 """
 
@@ -103,25 +127,9 @@ README_SHOTS = {
         'url': COURSE_RE, 'wait_for': '#navigation-wrapper div.curso button',
         'selectors': ['#navigation-wrapper > div.curso'],
     },
-    'renameCourses': {
-        'url': COURSE_RE, 'wait_for': '#ucursednt-rename-btn',
-        'selectors': ['#navigation-wrapper > div.curso'],
-    },
-    'collapsableMenus': {
-        'url': BASE_URL, 'wait_for': '#modulos .collapsable-button',
-        'selectors': ['#modulos'], 'max_height': 380, 'min_width': 150,
-    },
     'forumInteraction': {
         'url': r'/foro(_institucion)?/', 'wait_for': '.ucd-forum-ai',
         'selectors': ['.msg:has(.ucd-forum-ai)'], 'max_height': 420,
-    },
-    'muchoTexto': {
-        'url': r'/foro(_institucion)?/', 'wait_for': '.show-more-button',
-        'selectors': ['.msg:has(.show-more-button)'], 'max_height': 520,
-    },
-    'resizePreviewPDF': {
-        'url': r'/material_docente/detalle\?id=\d+', 'wait_for': '#body > div.streaming.no-movil',
-        'selectors': ['#body > div.streaming.no-movil'], 'max_height': 700,
     },
     'pendingTasks': {
         'url': BASE_URL, 'wait_for': '#pending-tasks-notification',
@@ -144,12 +152,10 @@ README_SHOTS = {
         'url': 'https://www.u-cursos.cl/logros/', 'wait_for': '#ucd-page',
         'selectors': ['h1.modulo', '#ucd-page'], 'max_height': 760,
     },
-    'menuGen': {
-        'url': 'https://www.u-cursos.cl/ucursednt/', 'wait_for': '.ucd-feature-list',
-        'selectors': ['h1.modulo', '#ucd-page'], 'max_height': 760,
-    },
 }
-# navigationAnimations.gif es una animación: no se regenera aquí.
+# Las animaciones (*.gif de assets/readme/) y algunas capturas que requieren interactuar con la página
+# (forumDownload, materialAI, systemTheme, footerCredit, whatsNew, tareaPrefill, popupGrading,
+# taskSubmissionSound) se graban a mano en un navegador con la extensión: no se regeneran aquí.
 
 
 def to_playwright_cookies(jar, theme=None):
@@ -415,6 +421,7 @@ def main():
     parser.add_argument('--delay', type=float, default=1.0, help='Segundos entre páginas')
     parser.add_argument('--headless', action='store_true', help='Sin ventana (Chromium nuevo headless)')
     parser.add_argument('--no-blur', action='store_true', help='No difuminar nombres ni fotos')
+    parser.add_argument('--real-grades', action='store_true', help='Mostrar tus notas reales (por defecto se reemplazan por notas inventadas)')
     parser.add_argument('--theme', choices=THEMES + ['cuenta'], default='focus',
                         help='Tema de las capturas, solo en este navegador ("cuenta" usa el tuyo)')
     parser.add_argument('--dry-run', action='store_true', help='Guardar las imágenes del README en logs, no en assets/readme')
@@ -460,6 +467,8 @@ def main():
         context.clear_cookies()
         context.add_cookies(to_playwright_cookies(jar, None if args.theme == 'cuenta' else args.theme))
         context.route('**/*', block_unsafe)
+        if not args.real_grades:
+            context.add_init_script(FAKE_GRADES_JS)
         page = context.pages[0] if context.pages else context.new_page()
         page.on('dialog', lambda dialog: dialog.dismiss())  # avisos de primera vez de la extensión
 
