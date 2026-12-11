@@ -89,7 +89,12 @@ que lo que `core/` pone en `window` lo ven todas las funciones (la página de U-
   `close()`, `toggle()`.
 - **`UcursedntPages`** (`pages/extensionPages.js`): estructura y estilos de `/ucursednt/` y `/logros/`.
 - **`UcursedntOnboarding`** (`features/onboarding.js`): `startTour()`, `showWhatsNew()`.
-- **`FuzzySearchUtils`** (`features/fuzzySearchHelper.js`).
+- **`FuzzySearchUtils`** (`features/fuzzySearchHelper.js`, sobre `UcursedntMatch`): lógica del filtro
+  "Filtrar…" de la búsqueda en navegación. `apply(query, document)` oculta con la clase
+  `ucd-fuzzy-hidden` los módulos de `ul.modulos` (hermana de `div.curso`, no hija) y los elementos
+  de los listados de `#body` (hilos `div[id^="raiz_"]`, `ul.objetos > li`, `ul[class^="c_"] > li`,
+  filas de tablas salvo `table.dhorario`/`table.form`, agrupadas bajo su `tr.separador`); no toca
+  las pestañas del módulo (`ul.modulo`) ni `#ucd-page`. `match` = `UcursedntMatch.matchWords`.
 
 Cada función se protege contra una segunda carga con `window.<función>Loaded` y empieza con
 `if (!await UcursedntUtils.Settings.isEnabled('<id>')) return;`. Los cambios en `/ucursednt/` se

@@ -128,7 +128,7 @@ Extensión multiplataforma (Chromium y Firefox) que agrega funciones adicionales
 #### 🔍 Filtro Rápido en Navegación (Fuzzy Search)
 > Archivos: `fuzzySearchHelper.js`, `fuzzySearch.js`
 
-- **Búsqueda Difusa:** Se añade un campo "Filtrar…" con el estilo nativo de U-Cursos al inicio de la navegación de cada curso. Te permite escribir sin importar espacios o caracteres incompletos para buscar instantáneamente entre los elementos de navegación y las listas del historial o foros.
+- **Búsqueda Difusa:** Se añade un campo "Filtrar…" con el estilo nativo de U-Cursos al inicio de la navegación de cada curso y de tus páginas de usuario. Filtra al instante la barra de módulos (por nombre, iniciales como "mdo" → Material Docente, o el nombre en español o inglés) y los listados de la página: hilos del foro, archivos del material, integrantes, notas, cursos y estrellas. No importan las tildes ni las mayúsculas ("dias" encuentra "días"); en los listados cada palabra que escribes debe ser el comienzo de una palabra del elemento, y el título de cada grupo de una tabla cuenta para sus filas ("aux 2" encuentra "Auxiliar 2" dentro de "Auxiliares"). Lo que se carga después (páginas siguientes, respuestas) también se filtra, y `Esc` borra el filtro.
 
 #### 💥 Secciones Colapsables
 <img src="assets/readme/collapsableMenus.png"/>

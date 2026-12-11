@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createPage, CORE } from './helpers/extension.js';
 
-const { window } = createPage({ scripts: [...CORE, 'js/features/fuzzySearchHelper.js'] });
+const { window } = createPage({ scripts: [...CORE, 'js/core/textMatch.js', 'js/features/fuzzySearchHelper.js'] });
 
 describe('Version.compare', () => {
     const compare = window.UcursedntUtils.Version.compare;
@@ -16,10 +16,11 @@ describe('Version.compare', () => {
 
 describe('FuzzySearchUtils.match', () => {
     const match = window.FuzzySearchUtils.match;
-    it('busca las letras en orden, sin importar espacios ni mayúsculas', () => {
-        expect(match('mqn', 'Máquinas')).toBe(true);
-        expect(match('MAQ INAS', 'máquinas')).toBe(false);   // la "á" no es "a"
-        expect(match('mq nas', 'Máquinas')).toBe(true);
+    // Más casos en tests/fuzzySearch.test.js
+    it('cada término empieza una palabra, sin importar tildes ni mayúsculas', () => {
+        expect(match('MAQ', 'Máquinas')).toBe(true);
+        expect(match('maquinas me4240', 'Máquinas ME4240-1')).toBe(true);
+        expect(match('mqn', 'Máquinas')).toBe(false);   // ya no acepta letras sueltas en textos largos
         expect(match('xyz', 'Máquinas')).toBe(false);
         expect(match('', 'lo que sea')).toBe(true);
     });
