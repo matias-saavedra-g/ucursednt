@@ -33,10 +33,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -68,7 +68,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python scripts/build.py
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.existing.outputs.exists == 'false' || inputs.overwrite == true
         with:
           node-version: "24"
@@ -84,7 +84,7 @@ jobs:
 
       - name: Upload build log
         if: always() && (steps.existing.outputs.exists == 'false' || inputs.overwrite == true)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-log
           path: scripts/logs/

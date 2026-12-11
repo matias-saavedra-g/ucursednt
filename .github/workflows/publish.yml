@@ -41,7 +41,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Read version
         id: version
@@ -61,14 +61,14 @@ jobs:
           mkdir -p dist/firefox
           unzip -q "dist/firefox_v$VERSION.zip" -d dist/firefox
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
 
       - name: Lint the Firefox package (addons-linter, same as AMO)
         run: npx --yes web-ext@8 lint --source-dir dist/firefox
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: |
@@ -107,7 +107,7 @@ jobs:
             echo "mode=skip" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.creds.outputs.mode != 'skip'
         with:
           name: dist
@@ -117,7 +117,7 @@ jobs:
       - name: Access token (Workload Identity Federation)
         id: sa
         if: steps.creds.outputs.mode == 'wif'
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ secrets.CWS_WIF_PROVIDER }}
           service_account: ${{ secrets.CWS_SERVICE_ACCOUNT }}
@@ -187,13 +187,13 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.creds.outputs.skip != 'true'
         with:
           name: dist
           path: dist
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.creds.outputs.skip != 'true'
         with:
           node-version: "22"
