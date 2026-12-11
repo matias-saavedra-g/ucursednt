@@ -56,7 +56,7 @@ describe('catálogo', () => {
             'forumInteraction', 'materialAI', 'muchoTexto', 'otrasRealizaciones', 'popupGrading',
             'resizePreviewPDF', 'gradesWeights', 'renameCourses',
             'weekCounter', 'pendingTasks', 'pendingNotifications', 'tareaPrefill', 'taskSubmissionSound',
-            'collapsableMenus', 'fuzzySearch', 'autoPreloadPages', 'navigationAnimations', 'systemTheme', 'footerCredit',
+            'commandPalette', 'collapsableMenus', 'fuzzySearch', 'autoPreloadPages', 'navigationAnimations', 'systemTheme', 'footerCredit',
             'aiChatPopup', 'whatsNew', 'easterEggs'
         ]);
     });
@@ -67,11 +67,11 @@ describe('catálogo', () => {
             'pendingTasksFirstHover', 'achievementsBotonFirstClick', 'scheduleDateFirstHover', 'collapsableMenusFirstClick',
             'taskSubmissionSoundFirstClick', 'navigationAnimationsDiscovered', 'forumDownloadFirstUse', 'systemThemeFirstUse',
             'gradesWeightsFirstUse', 'gradesSimulatorFirstUse', 'gradesExportFirstUse', 'membersExportFirstUse',
-            'aiProviderFirstUse', 'onboardingCompleted'
+            'aiProviderFirstUse', 'onboardingCompleted', 'commandPaletteFirstUse'
         ]);
     });
 
-    it('75 logros en total', () => {
-        expect(Catalog.featureAchievements().length + Catalog.INTERACTIONS.length + Catalog.UCURSOS_ACTIONS.length).toBe(75);
+    it('77 logros en total', () => {
+        expect(Catalog.featureAchievements().length + Catalog.INTERACTIONS.length + Catalog.UCURSOS_ACTIONS.length).toBe(77);
     });
 });

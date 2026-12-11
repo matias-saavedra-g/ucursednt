@@ -19,7 +19,7 @@ En `src/js/core/catalog.js`, agrega una entrada a `FEATURES` dentro del grupo qu
 - Ícono: `service` (ícono de un servicio de U-Cursos), `icon` (uno de `ICON_PATHS`) o `image`.
 - `defaultEnabled: false` si no debe estar activa por defecto (por ejemplo, si envía o completa
   datos a nombre del usuario).
-- `achievement` es opcional. Si agregas un logro, actualiza el total de 75 en
+- `achievement` es opcional. Si agregas un logro, actualiza el total de 77 en
   `tests/manifest.test.js` y en el README.
 - Un logro por interacción va en `INTERACTIONS` (`id` = clave del flag que guardará la función).
 
@@ -76,6 +76,15 @@ sirve, crea una nueva que empiece con el núcleo (`js/core/browser-polyfill.min.
 
 Si la función guarda algo, decide el área (sync para intención del usuario, local para cachés) y
 regístralo en [`STORAGE.md`](STORAGE.md). Escribe solo cuando el valor cambie.
+
+## 4b. Paleta de comandos
+
+Si la función tiene acciones (copiar, descargar, abrir un panel), regístralas en la paleta desde su
+propio script con `window.UcursedntCommands?.register(...)`, con nombres en español y en inglés, y
+haz que el `run` pulse el mismo botón con `UcursedntCommands.activate(boton)`. Ver
+[Registrar comandos](ARCHITECTURE.md#registrar-comandos). Agrega su nombre en inglés a
+`FEATURE_TEXT` de `core/commands.js` (un test lo exige) para que su fila de `/ucursednt/` se
+encuentre en los dos idiomas.
 
 ## 5. Verificar
 

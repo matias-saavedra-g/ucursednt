@@ -39,6 +39,7 @@
         const container = document.createDocumentFragment();
 
         const intro = document.createElement('section');
+        intro.id = 'ucd-features';
         intro.setAttribute('aria-label', 'Resumen');
         UcursedntUtils.DOM.setTrustedHTML(intro, `
             <p class="lead">Activa o desactiva cada función de U-Cursedn't. Los cambios se guardan al instante y se aplican al recargar la página de U-Cursos.</p>
@@ -78,6 +79,7 @@
             groupFeatures.forEach(feature => {
                 const enabled = Pages.isFeatureEnabled(features, feature);
                 const item = document.createElement('li');
+                item.id = `ucd-feature-${feature.id}`;   // destino de la paleta de comandos
                 item.dataset.search = `${feature.name} ${feature.description}`.toLowerCase();
 
                 const label = document.createElement('label');
@@ -147,6 +149,7 @@
             .map(([id, provider]) => `<option value="${id}">${escapeHTML(provider.label)}</option>`).join('');
 
         const section = document.createElement('section');
+        section.id = 'ucd-ai';
         UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('send', 'Asistentes de IA')}
             <p class="ucd-section-intro">UCursitos y las funciones IA del foro abren tu pregunta en el asistente que elijas, con el texto ya escrito y usando tu propia sesión. No se necesita API key.</p>
@@ -198,6 +201,48 @@
         return section;
     }
 
+    // ── Paleta de comandos ──────────────────────────────────────────────────
+    async function createPaletteSection() {
+        const Commands = window.UcursedntCommands;
+        if (!Commands) return document.createDocumentFragment();
+        const current = await Commands.getSettings();
+        const detected = Commands.detectLanguage(document) === 'en' ? 'inglés' : 'español';
+
+        const section = document.createElement('section');
+        section.id = 'ucd-command-palette';
+        UcursedntUtils.DOM.setTrustedHTML(section, `
+            ${Pages.sectionHeading('command', 'Paleta de comandos')}
+            <p class="ucd-section-intro">Abre la paleta con <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> en Mac) o con el botón junto al buscador de U-Cursos, y escribe para ir a cualquier módulo, curso, favorito o función. Busca siempre en español y en inglés ("notas" y "grades" llevan al mismo lugar); el idioma principal decide qué nombres se muestran primero.</p>
+            <table class="form big">
+                <tbody>
+                    <tr>
+                        <th><label for="palette-language">Idioma principal</label></th>
+                        <td>
+                            <select id="palette-language" class="ucd-select">
+                                <option value="auto">Automático: el de U-Cursos (ahora ${escapeHTML(detected)})</option>
+                                <option value="es">Español</option>
+                                <option value="en">Inglés</option>
+                            </select>
+                            <span class="ucd-help" id="palette-language-status" role="status">Se aplica al recargar la página.</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        `);
+
+        const select = section.querySelector('#palette-language');
+        const status = section.querySelector('#palette-language-status');
+        select.value = current.language;
+        select.addEventListener('change', async () => {
+            const next = Commands.sanitizeSettings({ language: select.value });
+            const stored = await Commands.getSettings();
+            if (stored.language !== next.language) await UcursedntUtils.Storage.set(Commands.SETTINGS_KEY, next);
+            status.textContent = 'Guardado. Se aplica al recargar la página.';
+        });
+
+        return section;
+    }
+
     // ── Sonido de entrega ───────────────────────────────────────────────────
     // Extract YouTube video ID from a URL or plain ID
     function extractYouTubeVideoId(input) {
@@ -214,6 +259,7 @@
         const currentVideoId = soundSettings.videoId && soundSettings.videoId !== legacyDefaultVideoId ? soundSettings.videoId : null;
 
         const section = document.createElement('section');
+        section.id = 'ucd-sound';
         UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('music', 'Sonido de entrega de tareas')}
             <p class="ucd-section-intro">Al entregar una tarea suena un sonido incluido en la extensión. Si prefieres, usa el audio de un video de YouTube.</p>
@@ -267,6 +313,7 @@
     // ── Recorrido y novedades (los muestra onboarding.js) ───────────────────
     function createOnboardingSection() {
         const section = document.createElement('section');
+        section.id = 'ucd-onboarding';
         UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('map', 'Recorrido y novedades')}
             <p class="ucd-section-intro">Repite el recorrido guiado por las funciones principales o revisa qué cambió en esta versión.</p>
@@ -287,6 +334,7 @@
     // ── Datos guardados ─────────────────────────────────────────────────────
     function createStorageSection() {
         const section = document.createElement('section');
+        section.id = 'ucd-storage';
         UcursedntUtils.DOM.setTrustedHTML(section, `
             ${Pages.sectionHeading('database', 'Datos guardados')}
             <p class="ucd-section-intro">Tu configuración, logros y preferencias se guardan en el almacenamiento sincronizado del navegador (llegan a tus otros equipos con la misma cuenta). Los contadores y cachés se guardan solo en este navegador.</p>
@@ -388,9 +436,20 @@
 
         page.appendChild(await createFeaturesSection());
         page.appendChild(await createAIConfigSection());
+        page.appendChild(await createPaletteSection());
         page.appendChild(await createSoundConfigSection());
         page.appendChild(createOnboardingSection());
         page.appendChild(createStorageSection());
+
+        // Enlaces de la paleta de comandos: #ucd-feature-<id> y las secciones (#ucd-ai, #ucd-command-palette…).
+        // Si el filtro esconde la fila pedida, se limpia.
+        Pages.followHash(target => {
+            const filter = document.getElementById('ucd-feature-filter');
+            if (target.hidden && filter && filter.value) {
+                filter.value = '';
+                filter.dispatchEvent(new Event('input'));
+            }
+        });
     }
 
     // Ejecutar la inicialización al cargar la página

@@ -10,7 +10,9 @@ const projectGlobals = {
     UcursedntCatalog: 'readonly',
     UcursedntPages: 'readonly',
     UcursedntOnboarding: 'readonly',
-    FuzzySearchUtils: 'readonly'
+    FuzzySearchUtils: 'readonly',
+    UcursedntMatch: 'readonly',
+    UcursedntCommands: 'readonly'
 };
 
 export default [

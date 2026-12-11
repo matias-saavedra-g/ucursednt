@@ -46,7 +46,8 @@
         home: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
         globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
         flag: '<path d="M5.5 21V4M5.5 4.5h11l-2.5 4 2.5 4h-11"/>',
-        x: '<path d="M6 6l12 12M18 6L6 18"/>'
+        x: '<path d="M6 6l12 12M18 6L6 18"/>',
+        command: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>'
     };
 
     function icon(name, extraClass = '') {
@@ -102,6 +103,8 @@
         { id: 'taskSubmissionSound', group: 'tasks', icon: 'music', name: 'Sonido de entrega de tareas', description: 'Reproduce un sonido de recompensa al entregar una tarea.',
           achievement: { name: 'Sonido de Entrega de Tareas', rarity: 'epic' } },
 
+        { id: 'commandPalette', group: 'interface', icon: 'command', name: 'Paleta de comandos', description: 'Con Ctrl+K (⌘K en Mac) busca y abre cualquier módulo, curso, favorito o función, en español o en inglés.',
+          achievement: { name: 'Paleta de Comandos', rarity: 'rare' } },
         { id: 'collapsableMenus', group: 'interface', service: 'favoritos', name: 'Secciones colapsables', description: 'Colapsa secciones de la página principal y recuerda su estado.',
           achievement: { name: 'Secciones Colapsables', rarity: 'common' } },
         { id: 'fuzzySearch', group: 'interface', service: 'buscador', name: 'Búsqueda en navegación', description: 'Filtra al instante el menú lateral y los listados de cada curso.' },
@@ -137,7 +140,8 @@
         { id: 'gradesExportFirstUse', service: 'notas', name: 'Planilla Lista', description: 'Copia o descarga tus notas para pegarlas en una planilla.', rarity: 'common' },
         { id: 'membersExportFirstUse', service: 'integrantes', name: 'Lista de Curso', description: 'Copia o descarga el listado de integrantes de un curso.', rarity: 'common' },
         { id: 'aiProviderFirstUse', icon: 'send', name: 'Segunda Opinión', description: 'Envía contenido de U-Cursos a un asistente de IA.', rarity: 'epic' },
-        { id: 'onboardingCompleted', icon: 'map', name: 'Alumno Aplicado', description: 'Completa el recorrido guiado de U-Cursedn\'t.', rarity: 'rare' }
+        { id: 'onboardingCompleted', icon: 'map', name: 'Alumno Aplicado', description: 'Completa el recorrido guiado de U-Cursedn\'t.', rarity: 'rare' },
+        { id: 'commandPaletteFirstUse', icon: 'command', name: 'Teclado Veloz', description: 'Abre algo desde la paleta de comandos (Ctrl+K).', rarity: 'rare' }
     ];
 
     // ── 4. Logros por acciones típicas de U-Cursos (los desbloquea ucursosActivity.js) ──
